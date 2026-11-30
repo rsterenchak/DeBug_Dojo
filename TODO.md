@@ -48,7 +48,7 @@
   - File: `src/screens/review.js`, `src/style.css`
   <!-- id: edf5ed2c-ec3a-4513-bd52-5ddcfe705f74 -->
 
-- [ ] **[MEDIUM]** Build the home screen with streak, time-to-start trend, level and rep start buttons
+- [x] **[MEDIUM]** Build the home screen with streak, time-to-start trend, level and rep start buttons — Completed: 2026-11-30
   - Type: feature
   - Description: Implement `src/screens/home.js` as the router's default screen. Show the streak from `streak()` in `src/stats.js`, the current level, and the recent time-to-start figures at that level as a small inline SVG line or bar strip with the latest value in monospace. A primary "Start coding rep" button pulls `nextItem()` from `src/queue.js` and opens the coding opening; a secondary repo rep button does the same for repo items once they exist. When `remaining()` is below five, show a one-line notice saying how many unseen items are left at this level; when it is zero, disable the start and say the supply has run out instead of serving a repeat.
   - Implementation notes: No points, badges or other scores — the streak and time-to-start are the only figures shown. Phone width first. No mockup exists, so follow the look of the two opening mockups.

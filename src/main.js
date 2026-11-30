@@ -2,12 +2,12 @@
 // mounts one screen into it. A screen is a function
 // (container, params, context) that may return a cleanup, which runs before
 // the next screen replaces it; the context carries the rep store, the loaded
-// items and `show` itself, so screens never import this module.
+// items, `show` itself and `canShow`, so screens never import this module.
+// The app opens on the home screen.
 
 import { createStore } from './store.js';
 import { loadContent } from './content.js';
-import { currentLevel } from './stats.js';
-import { nextItem } from './queue.js';
+import { mountHome } from './screens/home.js';
 import { mountCodingOpening } from './screens/coding-opening.js';
 import { mountReview } from './screens/review.js';
 
@@ -38,45 +38,32 @@ function mountNotice(container, { title, body, button, action }) {
   container.append(screen);
 }
 
-// Serve the next unseen coding item at the current level, or say that the
-// level has run out rather than repeating one.
-function startCodingRep() {
-  const level = currentLevel(store.listReps(), 'coding');
-  const item = nextItem(items, store.listReps(), 'coding', level);
-  if (!item) {
-    show('notice', {
-      title: 'No unseen coding items left',
-      body: `Every coding item at level ${level} has been used. New ones arrive with the next content batch.`,
-    });
-    return;
-  }
-  show('coding-opening', { item, level });
-}
-
 const screens = {
+  home: mountHome,
   'coding-opening': mountCodingOpening,
   notice: mountNotice,
   review: mountReview,
 };
 
+// Whether a screen of this name exists, so home can leave a start disabled
+// for an opening that is not built yet.
+function canShow(name) {
+  return Object.hasOwn(screens, name);
+}
+
 export function show(name, params = {}) {
-  // There is no home screen yet, so going home starts the next coding rep.
-  if (name === 'home') {
-    startCodingRep();
-    return;
-  }
   if (cleanup) cleanup();
   cleanup = null;
   app.replaceChildren();
   const screen = screens[name];
   if (!screen) throw new Error(`Unknown screen: ${name}`);
-  cleanup = screen(app, params, { store, items, show }) ?? null;
+  cleanup = screen(app, params, { store, items, show, canShow }) ?? null;
   window.scrollTo(0, 0);
 }
 
 try {
   items = await loadContent();
-  startCodingRep();
+  show('home');
 } catch {
   show('notice', {
     title: 'Could not load the practice items',
