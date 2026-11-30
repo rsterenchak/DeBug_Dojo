@@ -41,7 +41,7 @@
   - Verify: 1300x900, 1000x700, 390x844 → /
   <!-- id: e0f9b38d-9df4-40f1-ac4a-27da5737fb32 -->
 
-- [ ] **[MEDIUM]** Build the review screen with the answer key and a self-mark
+- [x] **[MEDIUM]** Build the review screen with the answer key and a self-mark — Completed: 2026-11-30
   - Type: feature
   - Description: Implement `src/screens/review.js`, opened by "Check my start". For a coding rep it shows each of my three answers beside the key's ask, worked example and pattern (plus the key's tell-tale words); for a repo rep it shows my first source and later opening order, my "what's broken" sentence and my "where to look next" answer beside the key's efficient first source, the file it leads to, and what to compare against the contract. Show the time-to-start for this rep from `src/stats.js`, then three buttons — matched, partly, missed — whose choice is written to the rep with `updateRep` in `src/store.js` before returning home. One primary action per screen.
   - Implementation notes: Stacked rather than side by side at phone width, side by side on a wider window. Use `textContent` for all item and answer text. The level is recalculated from the records, so the self-mark is the only thing this screen writes.
