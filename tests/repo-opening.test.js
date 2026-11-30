@@ -5,7 +5,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { REPO_STEPS, createRepoSession, lineClass, mountRepoOpening } from '../src/screens/repo-opening.js';
+import { REPO_STEPS, NEXT_SOURCE_TITLE, createRepoSession, lineClass, mountRepoOpening } from '../src/screens/repo-opening.js';
 import { compareRows, openedSources, startTime } from '../src/screens/review.js';
 import { createStore } from '../src/store.js';
 
@@ -26,6 +26,15 @@ const item = {
     leadsTo: 'src/middleware/requireOwner.js',
     compare: 'DELETE /bookings/:id returns 204 for the booking owner.',
   },
+};
+
+// A level 3 item: its tests show only a symptom, so the key names a second
+// source to open.
+const levelThreeItem = {
+  ...item,
+  id: 'r-301',
+  level: 3,
+  key: { ...item.key, secondSource: 'app' },
 };
 
 function manualClock(start = 10_000) {
@@ -76,6 +85,54 @@ test('the first source opened is recorded with its time and never replaced', () 
   assert.deepEqual(session.opened, ['tests', 'contract', 'tree']);
   assert.equal(session.canAdvance, true);
   assert.throws(() => session.open('logs'), /Unknown source/);
+});
+
+test('an item keying a second source cannot leave step 1 with one source opened, whichever it was', () => {
+  for (const first of ['tests', 'contract', 'tree', 'app']) {
+    const clock = manualClock();
+    const session = createRepoSession({ item: levelThreeItem, level: 3, now: clock.now });
+    session.open(first);
+    session.open(first);
+    assert.equal(session.secondSource, null);
+    assert.equal(session.canAdvance, false, first);
+    session.next();
+    assert.equal(session.index, 0, first);
+  }
+
+  const clock = manualClock();
+  const session = createRepoSession({ item: levelThreeItem, level: 3, now: clock.now });
+  session.open('tests');
+  session.open('app');
+  assert.equal(session.firstSource, 'tests');
+  assert.equal(session.secondSource, 'app');
+  assert.equal(session.canAdvance, true);
+  session.next();
+  assert.equal(session.index, 1);
+});
+
+test('an item with no second source leaves step 1 after one source, as before', () => {
+  const session = createRepoSession({ item, level: 2, now: manualClock().now });
+  session.open('tests');
+  assert.equal(session.secondSource, null);
+  session.next();
+  assert.equal(session.index, 1);
+});
+
+test('back from step 2 of a level 3 rep keeps both sources, their order and the text', () => {
+  const session = createRepoSession({ item: levelThreeItem, level: 3, now: manualClock().now });
+  session.open('tests');
+  session.open('app');
+  session.next();
+  session.setAnswer('The saved invoice has no amount.');
+  session.back();
+  assert.equal(session.index, 0);
+  assert.equal(session.canAdvance, true);
+  session.open('contract');
+  assert.deepEqual(session.opened, ['tests', 'app', 'contract']);
+  assert.equal(session.firstSource, 'tests');
+  assert.equal(session.secondSource, 'app');
+  session.next();
+  assert.equal(session.answer(), 'The saved invoice has no amount.');
 });
 
 test('back keeps the typed text and the opened sources, and records nothing', () => {
@@ -188,11 +245,14 @@ test('the mounted screen records the first tap, then saves the rep and opens the
     const next = byClass('button-primary')[0];
     const note = byClass('source-note')[0];
     const field = byClass('step-field')[0];
+    const heading = byClass('step-title')[0];
 
     assert.equal(byClass('source-button').length, 4);
     assert.ok(byClass('source-output').every((output) => output.hidden), 'every source starts closed');
     assert.equal(next.hidden, true, 'no next step before a source is opened');
     assert.equal(note.hidden, false);
+    assert.equal(heading.textContent, 'What do you open first?');
+    assert.equal(heading.hidden, false);
 
     clock.advance(26_000);
     source('Run the tests').click();
@@ -202,6 +262,9 @@ test('the mounted screen records the first tap, then saves the rep and opens the
     assert.equal(note.hidden, true);
     assert.equal(next.hidden, false);
     assert.equal(next.textContent, "Next: what's broken");
+    assert.equal(heading.textContent, NEXT_SOURCE_TITLE);
+    assert.equal(heading.textContent, 'What do you open next?');
+    assert.equal(heading.hidden, false, 'the heading stays after the first tap');
 
     clock.advance(4_000);
     source('API contract').click();
@@ -223,6 +286,39 @@ test('the mounted screen records the first tap, then saves the rep and opens the
     assert.deepEqual(openedSources(rep), ['tests', 'contract']);
     assert.deepEqual(rep.answers, { broken: 'The owner gets a 403, and it should be a 204.', next: 'requireOwner, against x-user-id.' });
     assert.equal(typeof cleanup, 'function');
+    cleanup();
+  } finally {
+    delete globalThis.document;
+    globalThis.setInterval = timers.set;
+    globalThis.clearInterval = timers.clear;
+  }
+});
+
+test('the mounted screen holds a level 3 rep on step 1 until a second source is opened', () => {
+  globalThis.document = fakeDocument();
+  const timers = { set: globalThis.setInterval, clear: globalThis.clearInterval };
+  globalThis.setInterval = () => 1;
+  globalThis.clearInterval = () => {};
+  try {
+    const container = document.createElement('main');
+    const cleanup = mountRepoOpening(container, { item: levelThreeItem, level: 3 }, {
+      store: createStore(memoryStorage()), show: () => {}, now: manualClock().now,
+    });
+    const byClass = (name) => findAll(container, (n) => n.classList?.contains(name));
+    const source = (label) => byClass('source-button').find((b) => b.children[0].textContent === label);
+    const next = byClass('button-primary')[0];
+    const heading = byClass('step-title')[0];
+
+    source('Run the tests').click();
+    assert.equal(heading.textContent, 'What do you open next?');
+    assert.equal(next.hidden, true, 'one source is not enough at level 3');
+    next.click();
+    assert.equal(byClass('step-field')[0].hidden, true, 'still on step 1');
+
+    source('Run the app').click();
+    assert.equal(next.hidden, false);
+    next.click();
+    assert.equal(byClass('step-field')[0].hidden, false, 'on step 2');
     cleanup();
   } finally {
     delete globalThis.document;

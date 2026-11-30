@@ -62,7 +62,7 @@
   - File: `src/screens/repo-opening.js`, `src/data/repo-batch-1.json`, `src/data/index.json`, `src/style.css`, `tests/content.test.js`
   <!-- id: f8c691d8-e8c9-4bb9-81f4-5be0828004e2 -->
 
-- [ ] **[MEDIUM]** Key the tests as the first source at every level and score the second source at level 3 in the repo opening
+- [x] **[MEDIUM]** Key the tests as the first source at every level and score the second source at level 3 in the repo opening — Completed: 2026-11-30
   - Type: feature
   - Description: The repo opening scores the first source opened. Levels 1 and 2 key `tests`, but the three level 3 items (r-301, r-302, r-303) key `app`, `contract` and `app`, because that is where the deciding clue sits. That cannot be known before anything is opened, so running the tests first, which is the habit the drill should build, reads as a miss. Change the rule: running the tests is the keyed first source at every level, and an item whose tests show only a symptom also keys the second source to open. At 1300x900 and 390x844, after "Start repo rep" and then "Run the tests", the render must show the test output open and marked as opened first, the heading reading "What do you open next?", and the Next button visible.
   - Behavior:

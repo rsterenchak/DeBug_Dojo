@@ -121,9 +121,10 @@
         "app": "$ npm start\nlistening on :3000\nPOST /invoices 201 12ms\nsending invoice email to c-31\n$ curl localhost:3000/invoices/inv-88\n{\"id\":\"inv-88\",\"customerId\":\"c-31\",\"amountCents\":null,\"createdAt\":\"2026-11-02T09:14:00Z\"}"
       },
       "key": {
-        "firstSource": "app",
+        "firstSource": "tests",
+        "secondSource": "app",
         "leadsTo": "src/routes/invoices.js",
-        "compare": "the POST body carries amountCents as an integer and a missing one gets a 400, so check which field the handler reads and saves; the saved invoice already has no amount, so the email only shows the symptom."
+        "compare": "The failing test only shows the email printing NaN. The app output shows the saved invoice already has amountCents null, so the fault is before the email. The contract says the POST body carries amountCents as an integer and a missing one gets a 400, so check which field the handler reads and saves."
       }
     },
     {
@@ -139,9 +140,10 @@
         "app": "$ TZ=America/Chicago npm start\nlistening on :3000\nGET /export.csv 200 4ms\n$ curl localhost:3000/export.csv\nid,room,date\nb-2,Heron,2026-03-05"
       },
       "key": {
-        "firstSource": "contract",
-        "leadsTo": "src/models/booking.js",
-        "compare": "date is a calendar date stored exactly as sent, so check whether the booking model turns it into a timestamp; a UTC midnight read in Chicago time is the day before, which the export only reveals."
+        "firstSource": "tests",
+        "secondSource": "contract",
+        "leadsTo": "src/routes/export.js",
+        "compare": "The failing test shows the export one day early, and its command line sets TZ=America/Chicago. The contract says date is a calendar date with no time zone, stored and returned exactly as sent, and GET returns it correctly, so the stored value is right. Check how the export, or the csv helper it calls, turns the date into text: reading it as a UTC timestamp and formatting it in Chicago time gives the day before."
       }
     },
     {
@@ -157,9 +159,10 @@
         "app": "$ npm start\nconfig loaded: RESET_TTL_MINUTES=60\nlistening on :3000\nPOST /reset-requests 202 createdAt=2026-11-30T10:00:00.000Z expiresAt=2026-11-30T10:00:00.060Z\nGET /reset/7f3a9c 410"
       },
       "key": {
-        "firstSource": "app",
+        "firstSource": "tests",
+        "secondSource": "app",
         "leadsTo": "src/services/tokens.js",
-        "compare": "a token expires 60 minutes after it is created, but the log shows expiresAt 60 milliseconds later, so check how the token service turns RESET_TTL_MINUTES into expiresAt; the 410 from the reset route is only where it shows."
+        "compare": "The failing test only shows a fresh token answered with 410. The app log shows expiresAt 60 milliseconds after createdAt, and the contract says a token expires 60 minutes after it is created, so check how the token service turns RESET_TTL_MINUTES into expiresAt."
       }
     }
   ]
