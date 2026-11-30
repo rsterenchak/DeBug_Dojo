@@ -9,6 +9,7 @@ import { loadContent } from './content.js';
 import { currentLevel } from './stats.js';
 import { nextItem } from './queue.js';
 import { mountCodingOpening } from './screens/coding-opening.js';
+import { mountReview } from './screens/review.js';
 
 const app = document.querySelector('#app');
 const store = createStore(window.localStorage);
@@ -55,17 +56,15 @@ function startCodingRep() {
 const screens = {
   'coding-opening': mountCodingOpening,
   notice: mountNotice,
-  // The review screen is not built yet; until it is, confirm the save and
-  // offer the next rep.
-  review: (container) => mountNotice(container, {
-    title: 'Start saved',
-    body: 'Your answers and times are stored on this device. The review screen is not built yet.',
-    button: 'Next rep',
-    action: startCodingRep,
-  }),
+  review: mountReview,
 };
 
 export function show(name, params = {}) {
+  // There is no home screen yet, so going home starts the next coding rep.
+  if (name === 'home') {
+    startCodingRep();
+    return;
+  }
   if (cleanup) cleanup();
   cleanup = null;
   app.replaceChildren();
