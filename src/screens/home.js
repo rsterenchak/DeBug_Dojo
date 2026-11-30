@@ -143,7 +143,7 @@ function buildTrend(seconds, latest, level) {
 // Mount the home screen into `container`. A start button opens the opening
 // for its kind with the next unseen item; it is disabled when there is none
 // or when that opening is not part of the app yet (`canShow` says which
-// screens exist).
+// screens exist). The History link under the starts is always shown.
 export function mountHome(container, params, { store, items, show, canShow = () => true }) {
   const state = homeState(items, store.listReps());
   const screen = el('section', 'screen home');
@@ -181,6 +181,10 @@ export function mountHome(container, params, { store, items, show, canShow = () 
     actions.append(button);
   }
 
+  const history = el('button', 'text-link', 'History');
+  history.type = 'button';
+  history.addEventListener('click', () => show('history'));
+
   screen.append(
     top,
     stats,
@@ -188,6 +192,7 @@ export function mountHome(container, params, { store, items, show, canShow = () 
     notices,
     el('div', 'grow'),
     actions,
+    history,
   );
   container.append(screen);
 }

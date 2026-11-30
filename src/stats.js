@@ -103,3 +103,31 @@ export function currentLevel(reps, kind) {
   }
   return level;
 }
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// What a day is called on History: "today", "yesterday", or the date, with
+// the year only when it is not the current one.
+function dayLabel(date, today) {
+  const key = dayKey(date);
+  if (key === dayKey(today)) return 'today';
+  if (key === dayKey(previousDay(today))) return 'yesterday';
+  const label = `${date.getDate()} ${MONTHS[date.getMonth()]}`;
+  return date.getFullYear() === today.getFullYear() ? label : `${label} ${date.getFullYear()}`;
+}
+
+// The reps grouped by the local calendar day of their creation, newest day
+// first and newest rep first within a day, as [{ day, label, reps }]. `day`
+// is the same day key the streak counts, so History and the streak always
+// agree on which day a rep belongs to.
+export function repsByDay(reps, today = new Date()) {
+  const days = new Map();
+  const newestFirst = reps.slice().sort((a, b) => byCreatedAt(b, a));
+  for (const rep of newestFirst) {
+    const date = new Date(rep.createdAt);
+    const day = dayKey(date);
+    if (!days.has(day)) days.set(day, { day, label: dayLabel(date, today), reps: [] });
+    days.get(day).reps.push(rep);
+  }
+  return [...days.values()];
+}

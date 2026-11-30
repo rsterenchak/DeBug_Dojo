@@ -154,8 +154,10 @@ function buildSide(className, heading, lines) {
 }
 
 // Mount the review of the rep with `repId` into `container`. Choosing a mark
-// writes it to the rep through `store`, then `show` returns home.
-export function mountReview(container, { repId, item }, { store, show }) {
+// writes it to the rep through `store`, then `show` returns home, or to
+// History when the review was opened from there (`from: 'history'`). A rep
+// that already has a mark shows it selected; choosing another changes it.
+export function mountReview(container, { repId, item, from }, { store, show }) {
   const rep = store.listReps().find((candidate) => candidate.id === repId);
   if (!rep || !item) {
     show('notice', {
@@ -184,8 +186,17 @@ export function mountReview(container, { repId, item }, { store, show }) {
   folded.classList.add('narrow-only');
   readPane.append(full);
 
+  const fromHistory = from === 'history';
+  const returnTo = fromHistory ? 'history' : 'home';
+
   const top = el('div', 'screen-top');
   top.append(el('span', 'meta', `${rep.kind} · level ${rep.level} · review`));
+  if (fromHistory) {
+    const back = el('button', 'text-link', 'Back to history');
+    back.type = 'button';
+    back.addEventListener('click', () => show('history'));
+    top.append(back);
+  }
 
   const time = startTime(rep);
   const timeBlock = el('div', 'review-time');
@@ -211,13 +222,15 @@ export function mountReview(container, { repId, item }, { store, show }) {
   const marks = el('div', 'actions marks');
   let marked = false;
   for (const mark of MARKS) {
-    const button = el('button', 'button-secondary mark-button', MARK_LABELS[mark]);
+    const selected = rep.mark === mark;
+    const button = el('button', selected ? 'button-secondary mark-button selected' : 'button-secondary mark-button', MARK_LABELS[mark]);
     button.type = 'button';
+    button.setAttribute('aria-pressed', String(selected));
     button.addEventListener('click', () => {
       if (marked) return;
       marked = true;
       store.updateRep(rep.id, { mark });
-      show('home');
+      show(returnTo);
     });
     marks.append(button);
   }

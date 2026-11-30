@@ -214,6 +214,20 @@ body {
   cursor: pointer;
 }
 
+/* The same quiet link for moving between screens: History on home, and the
+   ways back from History and from a review opened there. */
+.text-link {
+  align-self: center;
+  margin: 12px auto 0;
+  padding: 4px 6px;
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--accent);
+  cursor: pointer;
+}
+
 /* Message screens: loading errors, an empty queue, a saved rep. They keep the
    phone column's width at every window size. */
 .notice {
@@ -319,6 +333,12 @@ body {
   flex: 1;
 }
 
+/* The mark a rep already has, when its review is reopened from History. */
+.mark-button.selected {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 /* Home: the streak and level, the time-to-start strip, and the start
    buttons at the bottom. It keeps the phone column's width at every window
    size. */
@@ -420,6 +440,102 @@ body {
 .button-secondary:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+/* History: every rep under its day, newest first, in the phone column's
+   width at every window size. A row is a button that reopens the review. */
+.history {
+  width: 100%;
+  max-width: 390px;
+  margin: 0 auto;
+}
+
+/* A link in a header sits on the right, level with the meta text. */
+.screen-top .text-link {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.history-day {
+  margin-top: 20px;
+}
+
+.history-day-heading {
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.history-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px 14px;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+}
+
+button.history-row {
+  cursor: pointer;
+}
+
+.history-row.unmarked {
+  border-color: var(--accent);
+}
+
+.history-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.history-row-title {
+  overflow-wrap: anywhere;
+}
+
+.history-row.missing .history-row-title {
+  color: var(--text-secondary);
+}
+
+.history-row-kind,
+.history-row-detail {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.history-row-detail {
+  flex: none;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-row.unmarked .history-row-detail {
+  color: var(--accent);
+}
+
+.history-empty {
+  margin: 48px 0 8px;
+  color: var(--text-secondary);
+}
+
+.history-home-link {
+  align-self: flex-start;
+  margin: 0;
+  padding: 4px 0;
 }
 
 /* Repo opening: the bug report's title, then four sources that open in
@@ -536,7 +652,8 @@ body {
   }
 
   .review,
-  .home {
+  .home,
+  .history {
     min-height: 0;
   }
 

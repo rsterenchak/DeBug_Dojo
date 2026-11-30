@@ -76,7 +76,8 @@ The in-app Claude assistant's chat (Sonnet) gets context through three distinct 
 - `src/screens/home.js` — the home screen and the router's default. `homeState` works out the streak, level, time-to-start strip and supply notices from the items and reps; `mountHome` draws them with the start buttons.
 - `src/screens/coding-opening.js` — the coding opening screen. `createSession` holds the step rules and builds the saved rep; `mountCodingOpening` draws it.
 - `src/screens/repo-opening.js` — the repo opening screen. `createRepoSession` records the first source opened (the scored answer), the order of the rest and the step commits, and builds the saved rep; `mountRepoOpening` draws it.
-- `src/screens/review.js` — the review screen. `compareRows` sets my start beside the answer key for a coding or repo rep; `mountReview` shows it with the time-to-start and writes the self-mark with `updateRep`.
+- `src/screens/review.js` — the review screen. `compareRows` sets my start beside the answer key for a coding or repo rep; `mountReview` shows it with the time-to-start and writes the self-mark with `updateRep`, then returns home, or to History when it was opened from there.
+- `src/screens/history.js` — the History screen, reached from home. `historyState` lists every rep under its day (grouped by `repsByDay` in `src/stats.js`) with its time-to-start and mark; `mountHistory` draws it, and a row reopens that rep's review.
 - `src/store.js` — rep records in local storage, one record per rep with an id and a creation time. ALL reads and writes of rep data go through `createStore`; nothing derived is stored.
 - `src/stats.js` — pure functions that derive the streak, time-to-start, trend and current level from the rep records. Holds the level-up rule.
 - `src/content.js` — loads practice items from `src/data/` through `src/data/index.json`, and validates each item with `checkItem`.

@@ -11,6 +11,7 @@ import { mountHome } from './screens/home.js';
 import { mountCodingOpening } from './screens/coding-opening.js';
 import { mountRepoOpening } from './screens/repo-opening.js';
 import { mountReview } from './screens/review.js';
+import { mountHistory } from './screens/history.js';
 
 const app = document.querySelector('#app');
 const store = createStore(window.localStorage);
@@ -45,6 +46,7 @@ const screens = {
   'repo-opening': mountRepoOpening,
   notice: mountNotice,
   review: mountReview,
+  history: mountHistory,
 };
 
 // Whether a screen of this name exists, so home can leave a start disabled

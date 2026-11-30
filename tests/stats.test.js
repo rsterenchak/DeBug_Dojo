@@ -4,7 +4,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { streak, timeToStart, trend, currentLevel } from '../src/stats.js';
+import { streak, timeToStart, trend, currentLevel, repsByDay } from '../src/stats.js';
 
 // A local time as epoch milliseconds. Months are 1-based here for reading.
 const at = (year, month, day, hour = 12, minute = 0) =>
@@ -188,4 +188,43 @@ test('level is replayed in date order, not storage order', () => {
   const reps = marks([...run(1), ...run(2)]);
   assert.equal(currentLevel(reps, 'coding'), 3);
   assert.equal(currentLevel(reps.slice().reverse(), 'coding'), 3);
+});
+
+test('repsByDay groups by local day, newest day and newest rep first', () => {
+  const today = new Date(2026, 10, 30, 9);
+  const reps = [
+    { id: 'old', createdAt: at(2026, 11, 20, 10) },
+    { id: 'late', createdAt: at(2026, 11, 29, 23, 59) },
+    { id: 'early', createdAt: at(2026, 11, 30, 0, 1) },
+    { id: 'morning', createdAt: at(2026, 11, 30, 8) },
+    { id: 'last-year', createdAt: at(2025, 12, 31, 12) },
+  ];
+  const days = repsByDay(reps, today);
+  assert.deepEqual(days.map((day) => day.label), ['today', 'yesterday', '20 Nov', '31 Dec 2025']);
+  assert.deepEqual(days.map((day) => day.reps.map((rep) => rep.id)), [
+    ['morning', 'early'],
+    ['late'],
+    ['old'],
+    ['last-year'],
+  ]);
+  assert.deepEqual(days.map((day) => day.day), ['2026-11-30', '2026-11-29', '2026-11-20', '2025-12-31']);
+});
+
+test('repsByDay and the streak agree on the day of a rep either side of midnight', () => {
+  const today = new Date(2026, 10, 30, 9);
+  const beforeMidnight = [{ id: 'a', createdAt: at(2026, 11, 29, 23, 59) }];
+  const afterMidnight = [{ id: 'b', createdAt: at(2026, 11, 30, 0, 1) }];
+  assert.equal(repsByDay(beforeMidnight, today)[0].label, 'yesterday');
+  assert.equal(repsByDay(afterMidnight, today)[0].label, 'today');
+  // Both count one day of streak; the two together count two days.
+  assert.equal(streak(beforeMidnight, today), 1);
+  assert.equal(streak([...beforeMidnight, ...afterMidnight], today), 2);
+  assert.equal(repsByDay([...beforeMidnight, ...afterMidnight], today).length, 2);
+});
+
+test('repsByDay leaves the reps it is given untouched and returns no days for none', () => {
+  const reps = [{ id: 'a', createdAt: 2 }, { id: 'b', createdAt: 1 }];
+  repsByDay(reps);
+  assert.deepEqual(reps.map((rep) => rep.id), ['a', 'b']);
+  assert.deepEqual(repsByDay([]), []);
 });

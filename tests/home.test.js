@@ -181,3 +181,17 @@ test('the starts are disabled when the supply has run out or the opening is not 
     delete globalThis.document;
   }
 });
+
+test('the History link is shown with no reps and opens History', () => {
+  globalThis.document = fakeDocument();
+  try {
+    const { shown, button } = mount(codingItems(8), [], () => true);
+    const link = button('History');
+    assert.ok(link, 'home has a History link');
+    assert.equal(link.className, 'text-link');
+    link.click();
+    assert.deepEqual(shown, [['history', undefined]]);
+  } finally {
+    delete globalThis.document;
+  }
+});

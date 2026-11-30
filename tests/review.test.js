@@ -371,3 +371,53 @@ test('the review stacks each comparison at every width and highlights with a tin
   const opening = readFileSync(new URL('../src/screens/coding-opening.js', import.meta.url), 'utf8');
   assert.doesNotMatch(opening, /\.innerHTML\s*=/);
 });
+
+test('a review opened from History links back to it and a mark returns there', () => {
+  globalThis.document = fakeDocument();
+  try {
+    const store = createStore(memoryStorage());
+    const rep = store.addRep(finishedCodingRep());
+    const container = document.createElement('main');
+    const shown = [];
+    mountReview(container, { repId: rep.id, item: codingItem, from: 'history' }, { store, show: (name) => shown.push(name) });
+
+    const back = findAll(container, (n) => n.tag === 'button' && n.textContent === 'Back to history');
+    assert.equal(back.length, 1);
+    back[0].click();
+    findAll(container, (n) => n.tag === 'button' && n.textContent === 'Missed')[0].click();
+    assert.deepEqual(shown, ['history', 'history']);
+    assert.equal(store.listReps()[0].mark, 'missed');
+  } finally {
+    delete globalThis.document;
+  }
+});
+
+test('a review at the end of a rep has no link to History', () => {
+  globalThis.document = fakeDocument();
+  try {
+    const store = createStore(memoryStorage());
+    const rep = store.addRep(finishedCodingRep());
+    const container = document.createElement('main');
+    mountReview(container, { repId: rep.id, item: codingItem }, { store, show: () => {} });
+    assert.equal(findAll(container, (n) => n.textContent === 'Back to history').length, 0);
+  } finally {
+    delete globalThis.document;
+  }
+});
+
+test('a reopened review shows the existing mark selected, and another choice changes it', () => {
+  globalThis.document = fakeDocument();
+  try {
+    const store = createStore(memoryStorage());
+    const rep = store.addRep({ ...finishedCodingRep(), mark: 'partly' });
+    const container = document.createElement('main');
+    mountReview(container, { repId: rep.id, item: codingItem, from: 'history' }, { store, show: () => {} });
+
+    const buttons = findAll(container, (n) => n.tag === 'button' && n.classList.contains('mark-button'));
+    assert.deepEqual(buttons.filter((b) => b.classList.contains('selected')).map((b) => b.textContent), ['Partly']);
+    buttons.find((b) => b.textContent === 'Matched').click();
+    assert.equal(store.listReps()[0].mark, 'matched');
+  } finally {
+    delete globalThis.document;
+  }
+});
