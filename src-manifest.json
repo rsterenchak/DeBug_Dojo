@@ -80,7 +80,7 @@
     },
     {
       "path": "screens/coding-opening.js",
-      "lines": 338,
+      "lines": 402,
       "imports": [],
       "purpose": "The coding opening: a statement, then three steps in a fixed order, each committed with its own time, ending in a saved rep."
     },
@@ -106,13 +106,14 @@
     },
     {
       "path": "screens/review.js",
-      "lines": 206,
+      "lines": 227,
       "imports": [
         "screens/coding-opening.js",
+        "screens/repo-opening.js",
         "stats.js",
         "store.js"
       ],
-      "purpose": "The review: my start beside the item's answer key, the time I took to commit to it, and a self-mark of matched, partly or missed."
+      "purpose": "The review: the statement or bug report the start came from, my start beside the item's answer key, the time I took to commit to it, and a…"
     },
     {
       "path": "stats.js",
