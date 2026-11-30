@@ -1,0 +1,18 @@
+{
+  "files": [
+    "main.js",
+    "style.css"
+  ],
+  "srcRoot": "src",
+  "regions": [],
+  "hasDom": true,
+  "lens": "ui",
+  "modules": [
+    {
+      "path": "main.js",
+      "lines": 20,
+      "imports": [],
+      "purpose": "App entry point."
+    }
+  ]
+}
