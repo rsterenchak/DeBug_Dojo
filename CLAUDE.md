@@ -96,7 +96,7 @@ These come from `project.md`. Where the two disagree, `project.md` wins.
 - **Rep records are the only stored state.** The streak, time-to-start and level are always recalculated in `src/stats.js`. Never store them as counters.
 - **Content is data.** Practice items live in JSON batch files under `src/data/`. Adding a batch means adding its file and its name in `src/data/index.json`, never a code change. Every item is original and carries its level and an answer key.
 - **Levels describe how hard an item is to decode, not how hard the algorithm is.** The table in `project.md` defines the three levels.
-- **Phone width first.** The opening screens are designed at 390px wide; a desktop shows the same column centred. Full runs are desktop only.
+- **Phone width first.** The opening screens are designed at 390px wide. From 900px wide they use two panes, reading on the left and work on the right, instead of a centred phone column; the switch is a CSS media query only. Full runs are desktop only.
 - **One theme, one accent.** Use the CSS variables in `src/style.css`. Do not add a light and dark switch or new accent colours.
 - **Where a screen has a mockup in `docs/mockups/`, build it as drawn.** Do not invent a design for a screen that has none; keep to the palette and the existing screens.
 - **Out of scope stays out.** `project.md` lists what this app deliberately is not: a built-in code editor or judge, a browsable problem bank, points or leaderboards, other users, time limits on reps. Do not add them.

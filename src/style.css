@@ -29,8 +29,8 @@ body {
   line-height: 1.5;
 }
 
-/* One centred column: phone width is the design size, and a desktop shows the
-   same column in the middle of the window. */
+/* One centred column: phone width is the design size. From 900px the column
+   widens so a screen built with .panes can sit in two panes (see below). */
 #app {
   max-width: 430px;
   margin: 0 auto;
@@ -189,9 +189,13 @@ body {
   display: none;
 }
 
-/* Message screens: loading errors, an empty queue, a saved rep. */
+/* Message screens: loading errors, an empty queue, a saved rep. They keep the
+   phone column's width at every window size. */
 .notice {
   min-height: 0;
+  width: 100%;
+  max-width: 390px;
+  margin: 0 auto;
 }
 
 .notice-title {
@@ -208,4 +212,51 @@ body {
 
 .notice .button-primary {
   flex: none;
+}
+
+/* Two-pane screens. Below 900px a .panes screen is the phone column: the
+   reading pane is hidden and the work pane fills the height, so the actions
+   sit at the bottom. From 900px reading is on the left and work on the right,
+   both top-aligned, and the actions follow the field directly.
+   .narrow-only and .wide-only mark content that belongs to one layout. */
+.pane-work {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.pane-read,
+.wide-only {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  #app {
+    max-width: 1100px;
+    padding: 32px 40px;
+  }
+
+  .screen.panes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: start;
+    min-height: 0;
+  }
+
+  .pane-read,
+  .wide-only {
+    display: block;
+  }
+
+  .narrow-only,
+  .panes .grow {
+    display: none;
+  }
+
+  .pane-read .statement {
+    margin-top: 0;
+    font-size: 16px;
+    color: var(--text);
+  }
 }

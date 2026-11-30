@@ -140,3 +140,47 @@ test('a finished rep saves through the store and gives its time-to-start', () =>
   assert.equal(read.itemId, 'c-101');
   assert.equal(timeToStart(read), 30);
 });
+
+// The two-pane desktop layout is switched by a media query alone. These read
+// the stylesheet and the screen's source, since the tests run without a DOM.
+import { readFileSync } from 'node:fs';
+
+const css = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8');
+const screenSource = readFileSync(new URL('../src/screens/coding-opening.js', import.meta.url), 'utf8');
+
+// The body of the first `@media (min-width: 900px)` block.
+function wideBlock() {
+  const start = css.indexOf('@media (min-width: 900px)');
+  assert.ok(start >= 0, 'stylesheet has a 900px media query');
+  let depth = 0;
+  for (let i = css.indexOf('{', start); i < css.length; i += 1) {
+    if (css[i] === '{') depth += 1;
+    if (css[i] === '}') depth -= 1;
+    if (depth === 0) return css.slice(start, i + 1);
+  }
+  throw new Error('unclosed media block');
+}
+
+test('from 900px the screen is two panes and the full statement replaces the folded one', () => {
+  const wide = wideBlock();
+  assert.match(wide, /\.screen\.panes\s*\{[^}]*grid-template-columns:\s*1fr 1fr/);
+  assert.match(wide, /\.screen\.panes\s*\{[^}]*min-height:\s*0/);
+  assert.match(wide, /#app\s*\{[^}]*max-width:\s*1100px/);
+  assert.match(wide, /\.pane-read,\s*\.wide-only\s*\{[^}]*display:\s*block/);
+  assert.match(wide, /\.narrow-only,\s*\.panes \.grow\s*\{[^}]*display:\s*none/);
+});
+
+test('below 900px the reading pane is hidden and the work pane keeps the phone column', () => {
+  const narrow = css.replace(wideBlock(), '');
+  assert.match(narrow, /\.pane-read,\s*\.wide-only\s*\{[^}]*display:\s*none/);
+  assert.match(narrow, /\.pane-work\s*\{[^}]*flex-direction:\s*column/);
+  assert.match(narrow, /\.statement\s*\{[^}]*white-space:\s*pre-line/);
+  assert.match(narrow, /\.notice\s*\{[^}]*max-width:\s*390px/);
+});
+
+test('the screen never reads the window width; the layout switch is CSS only', () => {
+  assert.doesNotMatch(screenSource, /innerWidth|matchMedia|'resize'|"resize"/);
+  assert.match(screenSource, /'screen panes coding-opening'/);
+  assert.match(screenSource, /'statement statement-full'/);
+  assert.match(screenSource, /classList\.add\('narrow-only'\)/);
+});
