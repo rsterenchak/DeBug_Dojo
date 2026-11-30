@@ -101,7 +101,7 @@ These come from `project.md`. Where the two disagree, `project.md` wins.
 - **Content is data.** Practice items live in JSON batch files under `src/data/`. Adding a batch means adding its file and its name in `src/data/index.json`, never a code change. Every item is original and carries its level and an answer key.
 - **Levels describe how hard an item is to decode, not how hard the algorithm is.** The table in `project.md` defines the three levels.
 - **In the repo drill the tests are the keyed first source at every level.** An item whose tests show only a symptom also keys a second source (`key.secondSource`).
-- **Phone width first.** The opening screens are designed at 390px wide. From 900px wide they use two panes, reading on the left and work on the right, instead of a centred phone column; the switch is a CSS media query only. Full runs are desktop only.
+- **Phone width first.** The opening screens are designed at 390px wide. From 900px wide only the reading screens (the openings and the review) use two panes, reading on the left and work on the right, instead of a centred phone column; home and History use one wider centred column. The switch is a CSS media query only. Full runs are desktop only.
 - **One theme, one accent.** Use the CSS variables in `src/style.css`. Do not add a light and dark switch or new accent colours.
 - **Where a screen has a mockup in `docs/mockups/`, build it as drawn.** Do not invent a design for a screen that has none; keep to the palette and the existing screens.
 - **Out of scope stays out.** `project.md` lists what this app deliberately is not: a built-in code editor or judge, a browsable problem bank, points or leaderboards, other users, time limits on reps. Do not add them.

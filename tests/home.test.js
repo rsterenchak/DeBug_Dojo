@@ -155,7 +155,7 @@ test('the coding start opens the coding opening with the next unseen item', () =
   try {
     const items = codingItems(8);
     const { shown, button, container } = mount(items, [codingRep('c-10', { seconds: 84 })], () => true);
-    assert.equal(findAll(container, (n) => n.className === 'home-trend-latest')[0].textContent, '01:24');
+    assert.equal(findAll(container, (n) => n.className === 'home-trend-latest narrow-only')[0].textContent, '01:24');
     button('Start coding rep').click();
     button('Start coding rep').click();
     assert.equal(shown.length, 1, 'a second press does not open a second rep');
@@ -191,6 +191,39 @@ test('the History link is shown with no reps and opens History', () => {
     assert.equal(link.className, 'text-link');
     link.click();
     assert.deepEqual(shown, [['history', undefined]]);
+  } finally {
+    delete globalThis.document;
+  }
+});
+
+test('the latest time is a wide-only third stat and a phone-only number in the trend heading', () => {
+  globalThis.document = fakeDocument();
+  try {
+    const { container } = mount(codingItems(8), [codingRep('c-10', { seconds: 84 })], () => true);
+    const stats = findAll(container, (n) => n.className === 'home-stats')[0];
+    assert.deepEqual(stats.children.map((n) => n.className), ['home-stat', 'home-stat', 'home-stat wide-only']);
+    const third = stats.children[2];
+    assert.deepEqual(third.children.map((n) => n.textContent), ['latest start', '01:24']);
+
+    const head = findAll(container, (n) => n.className === 'home-trend-head')[0];
+    const [label, number] = head.children;
+    assert.deepEqual(label.children.map((n) => [n.className, n.textContent]), [
+      ['narrow-only', 'latest '],
+      ['', 'time to start · level 1'],
+    ]);
+    assert.equal(number.className, 'home-trend-latest narrow-only');
+    assert.equal(number.textContent, third.children[1].textContent, 'both show the same figure');
+  } finally {
+    delete globalThis.document;
+  }
+});
+
+test('with no timed starts the latest start stat reads --:--', () => {
+  globalThis.document = fakeDocument();
+  try {
+    const { container } = mount(codingItems(8), [], () => true);
+    const third = findAll(container, (n) => n.className === 'home-stat wide-only')[0];
+    assert.deepEqual(third.children.map((n) => n.textContent), ['latest start', '--:--']);
   } finally {
     delete globalThis.document;
   }

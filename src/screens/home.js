@@ -98,22 +98,24 @@ function svg(tag, attributes) {
   return node;
 }
 
-// One figure: a small label above a monospace value.
-function buildStat(label, value) {
-  const stat = el('div', 'home-stat');
+// One figure: a small label above a monospace value. `only` is an extra class
+// such as wide-only for a figure shown at one width.
+function buildStat(label, value, only) {
+  const stat = el('div', only ? `home-stat ${only}` : 'home-stat');
   stat.append(el('span', 'home-stat-label', label), el('span', 'home-stat-value', value));
   return stat;
 }
 
 // The time-to-start strip: a line through the recent figures with the latest
-// one marked, or a line of text while there are none.
+// one marked, or a line of text while there are none. In the phone column the
+// heading carries the latest figure; on a desktop that figure is the third
+// stat instead, so the heading's number and its "latest" are phone-only.
 function buildTrend(seconds, latest, level) {
   const block = el('div', 'home-trend');
   const head = el('div', 'home-trend-head');
-  head.append(
-    el('span', 'home-stat-label', `time to start · level ${level}`),
-    el('span', 'home-trend-latest', latest ?? '--:--'),
-  );
+  const label = el('span', 'home-stat-label');
+  label.append(el('span', 'narrow-only', 'latest '), el('span', null, `time to start · level ${level}`));
+  head.append(label, el('span', 'home-trend-latest narrow-only', latest ?? '--:--'));
   block.append(head);
 
   if (seconds.length === 0) {
@@ -155,6 +157,7 @@ export function mountHome(container, params, { store, items, show, canShow = () 
   stats.append(
     buildStat('streak', `${state.streak} ${state.streak === 1 ? 'day' : 'days'}`),
     buildStat('level', String(state.coding.level)),
+    buildStat('latest start', state.latest ?? '--:--', 'wide-only'),
   );
 
   const notices = el('div', 'home-notices');
