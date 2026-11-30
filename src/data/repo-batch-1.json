@@ -1,0 +1,166 @@
+{
+  "items": [
+    {
+      "id": "r-101",
+      "kind": "repo",
+      "level": 1,
+      "title": "Issue: cart total too low",
+      "report": "The cart shows a total that is too low whenever an item has a quantity above 1. Two mugs at $12 each show a total of $12 instead of $24. Single items add up correctly, and discounts still apply.",
+      "sources": {
+        "tests": "$ npm test\ncart totals\n✓ an empty cart totals 0\n✕ cartTotal multiplies price by quantity\n    expected 24, received 12\n    at test/cartTotal.test.js:14\n✓ cartTotal applies a percentage discount\ncart routes\n✓ GET /cart returns the items and a total",
+        "contract": "GET /cart\n  200 → { items: [{ sku, price, quantity }], total }\n  price is in whole dollars per unit.\n  total is the sum of price × quantity over every\n  item, after any discount, before tax.",
+        "tree": "$ git ls-files\npackage.json\nsrc/app.js\nsrc/routes/cart.js\nsrc/lib/cartTotal.js\nsrc/lib/discount.js\ntest/cartTotal.test.js\ntest/cart.routes.test.js",
+        "app": "$ npm start\nlistening on :3000\n$ curl localhost:3000/cart\n{\"items\":[{\"sku\":\"MUG-01\",\"price\":12,\"quantity\":2}],\"total\":12}"
+      },
+      "key": {
+        "firstSource": "tests",
+        "leadsTo": "src/lib/cartTotal.js",
+        "compare": "total is price × quantity summed over every item, so the sum cartTotal builds must use the quantity: two $12 mugs total 24."
+      }
+    },
+    {
+      "id": "r-102",
+      "kind": "repo",
+      "level": 1,
+      "title": "Issue: sign-in fails with capitals",
+      "report": "People who type their email with a capital letter cannot sign in, for example Ana@Example.com. They see \"Wrong email or password\" even with the right password. Typing the same address in lower case works.",
+      "sources": {
+        "tests": "$ npm test\nnormalizeEmail\n✓ normalizeEmail trims spaces\n✕ normalizeEmail lowercases the address\n    expected \"ana@example.com\", received \"Ana@Example.com\"\n    at test/normalizeEmail.test.js:9\nlogin\n✓ POST /login returns a token for the right password\n✓ POST /login returns 401 for a wrong password",
+        "contract": "POST /login\n  body: { email, password }\n  Emails are matched without regard to case\n  or surrounding spaces.\n  200 → { token }\n  401 → { error: \"invalid credentials\" }",
+        "tree": "$ git ls-files\npackage.json\nsrc/app.js\nsrc/routes/login.js\nsrc/lib/normalizeEmail.js\nsrc/lib/passwords.js\nsrc/models/user.js\ntest/login.test.js\ntest/normalizeEmail.test.js",
+        "app": "$ npm start\nlistening on :3000\n$ curl -X POST localhost:3000/login -d '{\"email\":\"Ana@Example.com\",\"password\":\"lantern-42\"}'\n{\"error\":\"invalid credentials\"}\n$ curl -X POST localhost:3000/login -d '{\"email\":\"ana@example.com\",\"password\":\"lantern-42\"}'\n{\"token\":\"eyJhbGciOi…\"}"
+      },
+      "key": {
+        "firstSource": "tests",
+        "leadsTo": "src/lib/normalizeEmail.js",
+        "compare": "emails match without regard to case, so normalizeEmail must lowercase the whole address as well as trim it."
+      }
+    },
+    {
+      "id": "r-103",
+      "kind": "repo",
+      "level": 1,
+      "title": "Issue: invoice due dates land on weekends",
+      "report": "Invoices issued on a Friday with one day of terms show a due date of Saturday. Our terms count working days only, so the due date should be the Monday after. Invoices issued earlier in the week look right.",
+      "sources": {
+        "tests": "$ npm test\naddBusinessDays\n✓ addBusinessDays adds days within a week\n✕ addBusinessDays skips weekends\n    addBusinessDays(\"2026-03-06\", 1)\n    expected \"2026-03-09\", received \"2026-03-07\"\n    at test/addBusinessDays.test.js:12\ninvoices\n✓ POST /invoices returns 201 with a due date",
+        "contract": "POST /invoices\n  body: { customerId, issuedOn: \"YYYY-MM-DD\", termsDays }\n  201 → { id, customerId, issuedOn, dueOn }\n  dueOn is issuedOn plus termsDays business days,\n  counting Monday to Friday only.",
+        "tree": "$ git ls-files\npackage.json\nsrc/app.js\nsrc/routes/invoices.js\nsrc/lib/addBusinessDays.js\nsrc/models/invoice.js\ntest/addBusinessDays.test.js\ntest/invoices.test.js",
+        "app": "$ npm start\nlistening on :3000\n$ curl -X POST localhost:3000/invoices -d '{\"customerId\":\"c-8\",\"issuedOn\":\"2026-03-06\",\"termsDays\":1}'\n{\"id\":\"inv-31\",\"customerId\":\"c-8\",\"issuedOn\":\"2026-03-06\",\"dueOn\":\"2026-03-07\"}"
+      },
+      "key": {
+        "firstSource": "tests",
+        "leadsTo": "src/lib/addBusinessDays.js",
+        "compare": "dueOn counts Monday to Friday only, so the loop in addBusinessDays must skip Saturday and Sunday: Friday 2026-03-06 plus one day is Monday 2026-03-09."
+      }
+    },
+    {
+      "id": "r-201",
+      "kind": "repo",
+      "level": 2,
+      "title": "Issue: booking cancellation",
+      "report": "Signed-in users can't cancel their own bookings. Pressing Cancel shows an error and the booking stays in My bookings. Cancelling someone else's booking is still refused, as it should be.",
+      "sources": {
+        "tests": "$ npm test\nDELETE /bookings/:id\n✕ owner can cancel their own booking\n    expected status 204, received 403\n✓ another user cannot cancel it\n✓ unknown booking returns 404",
+        "contract": "Every booking route needs the header\n  x-user-id: the signed-in user's id, e.g. \"u-4\"\nDELETE /bookings/:id\n  204 when x-user-id equals the booking's ownerId\n  403 → { error: \"not your booking\" } otherwise\n  404 when no booking has that id",
+        "tree": "$ git ls-files\npackage.json\nsrc/app.js\nsrc/routes/bookings.js\nsrc/middleware/auth.js\nsrc/middleware/requireOwner.js\nsrc/models/booking.js\ntest/bookings.test.js",
+        "app": "$ npm start\nlistening on :3000\n$ curl localhost:3000/bookings/b-17 -H \"x-user-id: u-4\"\n{\"id\":\"b-17\",\"ownerId\":\"u-4\",\"room\":\"Kestrel\",\"date\":\"2026-12-03\"}\n$ curl -X DELETE localhost:3000/bookings/b-17 -H \"x-user-id: u-4\"\n{\"error\":\"not your booking\"}"
+      },
+      "key": {
+        "firstSource": "tests",
+        "leadsTo": "src/middleware/requireOwner.js",
+        "compare": "DELETE /bookings/:id returns 204 when x-user-id equals the booking's ownerId, so check how requireOwner reads the user id and compares it with ownerId."
+      }
+    },
+    {
+      "id": "r-202",
+      "kind": "repo",
+      "level": 2,
+      "title": "Issue: sign-up rejects some emails",
+      "report": "A customer could not create an account with ana+news@example.com. The form says the email is not valid. Plain addresses sign up fine, and the customer's address works everywhere else.",
+      "sources": {
+        "tests": "$ npm test\nPOST /signup\n✓ creates an account and returns 201\n✕ accepts an email with a plus tag\n    expected status 201, received 400\n    body: {\"error\":\"email is not valid\"}\n✓ rejects a password shorter than 8 characters",
+        "contract": "POST /signup\n  body: { email, password }\n  201 → { id, email }\n  400 → { error } when the email has no single @\n        with a dot after it, or the password is\n        shorter than 8 characters.\n  Tags such as ana+news@example.com are valid.",
+        "tree": "$ git ls-files\npackage.json\nsrc/app.js\nsrc/routes/signup.js\nsrc/middleware/validate.js\nsrc/validation/signupSchema.js\nsrc/models/user.js\ntest/signup.test.js",
+        "app": "$ npm start\nlistening on :3000\n$ curl -X POST localhost:3000/signup -d '{\"email\":\"ana+news@example.com\",\"password\":\"harbour-lights\"}'\n{\"error\":\"email is not valid\"}\n$ curl -X POST localhost:3000/signup -d '{\"email\":\"ana@example.com\",\"password\":\"harbour-lights\"}'\n{\"id\":\"u-52\",\"email\":\"ana@example.com\"}"
+      },
+      "key": {
+        "firstSource": "tests",
+        "leadsTo": "src/validation/signupSchema.js",
+        "compare": "one @ with a dot after it is a valid email and plus tags are allowed, so the email pattern in signupSchema must let a + through."
+      }
+    },
+    {
+      "id": "r-203",
+      "kind": "repo",
+      "level": 2,
+      "title": "Issue: new tasks show as done",
+      "report": "Every task I add appears already ticked off in my list. I have to untick it before it shows under To do. Ticking and unticking existing tasks works normally.",
+      "sources": {
+        "tests": "$ npm test\nPOST /tasks\n✕ a new task starts open\n    expected done: false, received done: true\n✓ title is required\nPATCH /tasks/:id\n✓ a task can be marked done",
+        "contract": "POST /tasks\n  body: { title }\n  201 → { id, title, done: false, createdAt }\n  400 → { error: \"title is required\" }\nPATCH /tasks/:id\n  body: { done: boolean }\n  200 → the updated task",
+        "tree": "$ git ls-files\npackage.json\nsrc/app.js\nsrc/db.js\nsrc/routes/tasks.js\nsrc/models/task.js\ntest/tasks.test.js",
+        "app": "$ npm start\nlistening on :3000\n$ curl -X POST localhost:3000/tasks -d '{\"title\":\"Water the plants\"}'\n{\"id\":\"t-9\",\"title\":\"Water the plants\",\"done\":true,\"createdAt\":\"2026-11-30T08:12:00Z\"}"
+      },
+      "key": {
+        "firstSource": "tests",
+        "leadsTo": "src/models/task.js",
+        "compare": "a created task comes back with done: false, and the route sends only a title, so check the default the task model gives done."
+      }
+    },
+    {
+      "id": "r-301",
+      "kind": "repo",
+      "level": 3,
+      "title": "Issue: invoice emails show NaN",
+      "report": "Customers are getting invoice emails that say \"Total: NaN\". The invoice still saves, and in the dashboard list its amount is blank. It started after the dashboard's new invoice form was rebuilt last week.",
+      "sources": {
+        "tests": "$ npm test\ninvoices\n✓ POST /invoices returns 201 with an id\n✓ GET /invoices/:id returns the saved invoice\nemails\n✕ the invoice email shows the total\n    expected \"Total: €12.50\", received \"Total: NaN\"\n    at test/invoiceEmail.test.js:22",
+        "contract": "POST /invoices\n  body: { customerId: string, amountCents: integer }\n  201 → { id, customerId, amountCents, createdAt }\n  400 → { error } when amountCents is missing\n        or not an integer\nGET /invoices/:id\n  200 → { id, customerId, amountCents, createdAt }",
+        "tree": "$ git ls-files\npackage.json\nsrc/app.js\nsrc/routes/invoices.js\nsrc/models/invoice.js\nsrc/emails/invoiceEmail.js\nsrc/lib/formatMoney.js\ntest/invoices.test.js\ntest/invoiceEmail.test.js",
+        "app": "$ npm start\nlistening on :3000\nPOST /invoices 201 12ms\nsending invoice email to c-31\n$ curl localhost:3000/invoices/inv-88\n{\"id\":\"inv-88\",\"customerId\":\"c-31\",\"amountCents\":null,\"createdAt\":\"2026-11-02T09:14:00Z\"}"
+      },
+      "key": {
+        "firstSource": "app",
+        "leadsTo": "src/routes/invoices.js",
+        "compare": "the POST body carries amountCents as an integer and a missing one gets a 400, so check which field the handler reads and saves; the saved invoice already has no amount, so the email only shows the symptom."
+      }
+    },
+    {
+      "id": "r-302",
+      "kind": "repo",
+      "level": 3,
+      "title": "Issue: export dates a day early",
+      "report": "The bookings export for the accountant has every date one day early. A room booked for 6 March shows as 5 March in the spreadsheet. The booking page itself shows the right day.",
+      "sources": {
+        "tests": "$ npm test\n> TZ=America/Chicago node --test\nbookings\n✓ POST /bookings returns 201\n✓ GET /bookings/:id returns the booking\nexport\n✕ the CSV lists each booking's date\n    expected \"b-2,Heron,2026-03-06\"\n    received \"b-2,Heron,2026-03-05\"\n    at test/export.test.js:18",
+        "contract": "POST /bookings\n  body: { room, date: \"YYYY-MM-DD\" }\n  201 → { id, room, date }\nGET /bookings/:id\n  200 → { id, room, date }\ndate is a calendar date with no time or time zone.\nIt is stored and returned exactly as sent.\nGET /export.csv lists id,room,date per booking.",
+        "tree": "$ git ls-files\npackage.json\nsrc/app.js\nsrc/routes/bookings.js\nsrc/routes/export.js\nsrc/models/booking.js\nsrc/lib/csv.js\ntest/bookings.test.js\ntest/export.test.js",
+        "app": "$ TZ=America/Chicago npm start\nlistening on :3000\nGET /export.csv 200 4ms\n$ curl localhost:3000/export.csv\nid,room,date\nb-2,Heron,2026-03-05"
+      },
+      "key": {
+        "firstSource": "contract",
+        "leadsTo": "src/models/booking.js",
+        "compare": "date is a calendar date stored exactly as sent, so check whether the booking model turns it into a timestamp; a UTC midnight read in Chicago time is the day before, which the export only reveals."
+      }
+    },
+    {
+      "id": "r-303",
+      "kind": "repo",
+      "level": 3,
+      "title": "Issue: reset links expire at once",
+      "report": "Users who ask for a password reset click the link within a minute and see \"This link has expired\". Reset links are meant to last an hour. Asking for a new link does not help.",
+      "sources": {
+        "tests": "$ npm test\npassword reset\n✓ POST /reset-requests returns 202\n✕ GET /reset/:token accepts a fresh token\n    expected status 200, received 410\n✓ GET /reset/:token returns 404 for an unknown token",
+        "contract": "POST /reset-requests\n  body: { email }\n  202, and creates a token that expires\n  60 minutes after it is created\nGET /reset/:token\n  200 → { email } before the token expires\n  410 → { error: \"link expired\" } after\n  404 for an unknown token",
+        "tree": "$ git ls-files\npackage.json\nsrc/app.js\nsrc/config.js\nsrc/routes/reset.js\nsrc/services/tokens.js\nsrc/lib/clock.js\ntest/reset.test.js",
+        "app": "$ npm start\nconfig loaded: RESET_TTL_MINUTES=60\nlistening on :3000\nPOST /reset-requests 202 createdAt=2026-11-30T10:00:00.000Z expiresAt=2026-11-30T10:00:00.060Z\nGET /reset/7f3a9c 410"
+      },
+      "key": {
+        "firstSource": "app",
+        "leadsTo": "src/services/tokens.js",
+        "compare": "a token expires 60 minutes after it is created, but the log shows expiresAt 60 milliseconds later, so check how the token service turns RESET_TTL_MINUTES into expiresAt; the 410 from the reset route is only where it shows."
+      }
+    }
+  ]
+}

@@ -55,7 +55,7 @@
   - File: `src/screens/home.js`, `src/main.js`, `src/style.css`
   <!-- id: fac88f2b-5bff-4367-b3b0-3c0712d4d936 -->
 
-- [ ] **[MEDIUM]** Build the repo opening screen and a seed batch of repo items
+- [x] **[MEDIUM]** Build the repo opening screen and a seed batch of repo items — Completed: 2026-11-30
   - Type: feature
   - Description: Add `src/data/repo-batch-1.json` (listed in `src/data/index.json`) with original Node/Express repo items, each with `id`, `kind: "repo"`, `level`, a bug report title and body, the canned content of four sources (test run output, API contract, file tree, app run output), and a `key` holding the efficient first source, the file it leads to, and what to compare against the contract — written to the repo column of the levels table in project.md. Implement `src/screens/repo-opening.js` following `docs/mockups/repo-opening.html`: the bug report folded at the top with "Show all"; step 1 offers Run the tests, API contract, File tree and Run the app, all closed; the first one opened is recorded with its time as the scored answer and marked "opened first · mm:ss"; the others stay openable and their order is recorded; step 2 asks what is broken in one sentence; step 3 asks which file to open next and what to compare it against; "Check my start" saves the rep and opens the review.
   - Implementation notes: Count-up timer always visible, Back allowed with the clock running, no time limit. Designed at 390px. Repo items are Node (Express) only. Test the schema of the new batch in `tests/content.test.js`.

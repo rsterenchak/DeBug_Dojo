@@ -9,6 +9,7 @@ import { createStore } from './store.js';
 import { loadContent } from './content.js';
 import { mountHome } from './screens/home.js';
 import { mountCodingOpening } from './screens/coding-opening.js';
+import { mountRepoOpening } from './screens/repo-opening.js';
 import { mountReview } from './screens/review.js';
 
 const app = document.querySelector('#app');
@@ -41,6 +42,7 @@ function mountNotice(container, { title, body, button, action }) {
 const screens = {
   home: mountHome,
   'coding-opening': mountCodingOpening,
+  'repo-opening': mountRepoOpening,
   notice: mountNotice,
   review: mountReview,
 };

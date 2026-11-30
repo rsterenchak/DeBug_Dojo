@@ -7,13 +7,15 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { checkItem, loadContent, DATA_DIR, LEVELS } from '../src/content.js';
+import { checkItem, loadContent, DATA_DIR, LEVELS, REPO_SOURCES } from '../src/content.js';
 import { nextItem, remaining, LOW_SUPPLY } from '../src/queue.js';
 
 const dataDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'data');
 const readJson = (name) => JSON.parse(readFileSync(join(dataDir, name), 'utf8'));
 const index = readJson('index.json');
 const shippedItems = index.batches.flatMap((name) => readJson(name).items);
+const shippedCoding = shippedItems.filter((entry) => entry.kind === 'coding');
+const shippedRepo = shippedItems.filter((entry) => entry.kind === 'repo');
 
 // A fetch stand-in that serves files from disk, or from `overrides` by name.
 function diskFetch(overrides = {}) {
@@ -54,7 +56,7 @@ test('item ids are unique across every batch', () => {
 });
 
 test('every tell is a phrase that actually appears in its statement', () => {
-  for (const entry of shippedItems) {
+  for (const entry of shippedCoding) {
     for (const tell of entry.key.tells) {
       assert.ok(
         entry.statement.toLowerCase().includes(tell.toLowerCase()),
@@ -69,6 +71,76 @@ test('there are at least six coding items at every level', () => {
     const count = shippedItems.filter((entry) => entry.kind === 'coding' && entry.level === level).length;
     assert.ok(count >= 6, `level ${level} has only ${count} coding items`);
   }
+});
+
+function repoItem(id, level = 1) {
+  return {
+    id, kind: 'repo', level, title: `Issue ${id}`, report: 'Something fails.',
+    sources: { tests: '✕ it fails', contract: 'GET / → 200', tree: 'src/app.js', app: 'listening on :3000' },
+    key: { firstSource: 'tests', leadsTo: 'src/app.js', compare: 'GET / returns 200.' },
+  };
+}
+
+test('the repo batch is listed in the index and holds only repo items', () => {
+  assert.ok(index.batches.includes('repo-batch-1.json'));
+  for (const entry of readJson('repo-batch-1.json').items) assert.equal(entry.kind, 'repo');
+});
+
+test('there is at least one repo item at every level, ready to serve', () => {
+  for (const level of LEVELS) {
+    const count = shippedRepo.filter((entry) => entry.level === level).length;
+    assert.ok(count >= 1, `level ${level} has no repo items`);
+    assert.notEqual(nextItem(shippedItems, [], 'repo', level), null);
+  }
+});
+
+test('every repo item has a report, all four sources and a full key', () => {
+  for (const entry of shippedRepo) {
+    assert.ok(entry.report.trim().length > 0, `${entry.id}: report is empty`);
+    assert.deepEqual(Object.keys(entry.sources).sort(), [...REPO_SOURCES].sort(), `${entry.id}: sources`);
+    assert.ok(REPO_SOURCES.includes(entry.key.firstSource), `${entry.id}: firstSource`);
+    assert.ok(entry.key.compare.trim().length > 0, `${entry.id}: compare is empty`);
+  }
+});
+
+test('every repo key leads to a file that is in its file tree', () => {
+  for (const entry of shippedRepo) {
+    const files = entry.sources.tree.split('\n').map((line) => line.trim());
+    assert.ok(files.includes(entry.key.leadsTo), `${entry.id}: ${entry.key.leadsTo} is not in the file tree`);
+  }
+});
+
+test('repo items are Node (Express) repos', () => {
+  for (const entry of shippedRepo) {
+    assert.match(entry.sources.tree, /^package\.json$/m, `${entry.id}: no package.json`);
+    assert.match(entry.sources.tests, /npm test/, `${entry.id}: tests are not run with npm`);
+  }
+});
+
+test('a level 1 repo item has a failing test naming the function in the file it leads to', () => {
+  for (const entry of shippedRepo.filter((candidate) => candidate.level === 1)) {
+    assert.equal(entry.key.firstSource, 'tests', entry.id);
+    const fn = entry.key.leadsTo.split('/').pop().replace(/\.js$/, '');
+    const failing = entry.sources.tests.split('\n').filter((line) => line.trim().startsWith('✕'));
+    assert.ok(failing.some((line) => line.includes(fn)), `${entry.id}: no failing test names ${fn}`);
+  }
+});
+
+test('checkItem names what is wrong with a malformed repo item', () => {
+  assert.deepEqual(checkItem(repoItem('r-ok')), []);
+
+  const broken = repoItem('r-x');
+  delete broken.report;
+  delete broken.sources.app;
+  broken.key.firstSource = 'logs';
+  broken.key.leadsTo = ' ';
+  const problems = checkItem(broken);
+  assert.ok(problems.includes('report is missing'));
+  assert.ok(problems.includes('sources.app is missing'));
+  assert.ok(problems.some((p) => p.startsWith('key.firstSource')));
+  assert.ok(problems.includes('key.leadsTo is missing'));
+  assert.ok(!problems.some((p) => p.startsWith('statement')), 'a repo item needs no statement');
+  assert.ok(checkItem({ ...repoItem('r-y'), sources: undefined }).includes('sources.tests is missing'));
 });
 
 test('checkItem names what is wrong with a malformed item', () => {
@@ -97,7 +169,7 @@ test('loadContent reads every batch the index lists, in index order', async () =
 test('a new batch needs only its file and its name in the index', async () => {
   const items = await loadContent({
     fetchFn: diskFetch({
-      'index.json': { batches: ['coding-batch-1.json', 'extra.json'] },
+      'index.json': { batches: [...index.batches, 'extra.json'] },
       'extra.json': { items: [item('extra-1', 2)] },
     }),
   });
