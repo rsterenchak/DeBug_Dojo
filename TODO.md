@@ -111,3 +111,25 @@
   - File: `src/screens/coding-opening.js`, `src/screens/repo-opening.js`, `src/screens/review.js`, `src/store.js`, `src/style.css`, `tests/coding-opening.test.js`, `tests/repo-opening.test.js`, `tests/review.test.js`, `tests/store.test.js`
   - Verify: 1300x900, 390x844 → / ; click "Start coding rep"
   <!-- id: fc11a180-e120-4097-b36a-d06c71f725eb -->
+
+- [ ] **[MEDIUM]** Show the statement on the review screen with the tell-tale words highlighted
+  - Type: feature
+  - Description: The review sets my start beside the answer key but does not show the text both came from, so the tell-tale words are listed without the sentence they sit in. Add the statement to the review using the same two-pane layout as the opening screens: at 900px and wider the statement is in the left pane in full and the comparisons are in the right pane; below 900px the statement is a folded box at the top with "Show all", as on the coding opening. In a coding review, every tell-tale phrase from the key is highlighted inside the statement. At 1300x900 the render must show the statement on the left with highlighted phrases and the three comparisons on the right with my start above the key in each; at 390x844 it must show the folded statement at the top and the comparisons below it.
+  - Behavior:
+    1. Reuse the existing pane classes (`pane pane-read`, `pane pane-work`) and the statement builders from the opening screens rather than adding a second layout. The header, time to start, title, comparisons, question and mark buttons all go in the work pane.
+    2. In the work pane each comparison stacks my start above the answer key at every width, so both stay readable in the narrower column.
+    3. Highlighting: each phrase in `key.tells` is marked wherever it appears in the statement, matched without regard to case, with the statement's own capitalisation kept. Use a real `<mark>` element styled with the accent colour as a tint and the normal text colour, so it reads in the dark theme.
+    4. Build the highlighted statement from text nodes and `<mark>` elements. Never assign the statement to `innerHTML`.
+    5. Line breaks in the statement are kept in both the full and the folded form; items c-204, c-301 and c-306 carry a grid or a table.
+    6. In the folded form on a phone, highlights show in whatever part of the text is visible, and "Show all" reveals the rest with its highlights.
+    7. A repo review shows the bug report in the same place, with no highlights, since repo keys have no tells.
+  - Acceptance criteria:
+    - The split of a statement into plain and highlighted pieces is a pure function, tested in Node: overlapping or repeated phrases never double-mark or drop text, a phrase that is not found changes nothing, and joining the pieces back together gives the original statement exactly.
+    - The switch between the two layouts is CSS only, by the existing 900px media query.
+    - The statement comes from the item passed to the review, so reps saved before this change open with it.
+    - Choosing a mark still writes it with `updateRep` and returns home; the "Second source" row and the "Stuck on this step." message are unchanged.
+    - Update the review line under "Key files in this repo" in `CLAUDE.md` if the function names it mentions change.
+  - Out of scope: the "what's broken" key for repo items; reopening past reviews; highlighting anything in repo sources; the home screen.
+  - File: `src/screens/review.js`, `src/screens/coding-opening.js`, `src/screens/repo-opening.js`, `src/style.css`, `tests/review.test.js`, `CLAUDE.md`
+  - Verify: 1300x900, 390x844 → / ; click "Start coding rep" ; click "I'm stuck on this step" ; click "I'm stuck on this step" ; click "I'm stuck on this step"
+  <!-- id: 1fcb2a66-5371-4118-8d4e-2b312fe31489 -->
