@@ -13,3 +13,10 @@
   - Implementation notes: Adding a batch must only mean adding a JSON file and its name in `src/data/index.json`. Every item must be original — no questions taken from any assessment platform. Fetch with relative paths so the site works from a sub-path. Test the queue and a schema check of every listed batch in `tests/content.test.js`.
   - File: `src/data/index.json`, `src/data/coding-batch-1.json`, `src/content.js`, `src/queue.js`, `tests/content.test.js`
   <!-- id: ff6c094f-16c7-4ce4-83df-c78ff77f1a8a -->
+
+- [ ] **[MEDIUM]** Build the coding opening screen from the mockup
+  - Type: feature
+  - Description: Implement `src/screens/coding-opening.js` following `docs/mockups/coding-opening.html`: a header with "coding · level N" and a count-up mm:ss timer that starts when the statement is shown and is always visible; the statement folded at the top with a "Show all" that expands it in place; a three-segment progress bar; and one textarea per step in a fixed order — 1 "Say the ask in one sentence", 2 "Work one example by hand", 3 "Name the pattern". The primary button names the next step; Back returns to the previous step with its text kept while the clock keeps running; step 3's "Check my start" saves the rep through `src/store.js` with each step's commit time and opens the review. Replace the placeholder in `src/main.js` with a small screen router (`show(screen, params)`) so later screens plug in the same way.
+  - Implementation notes: There is no time limit — the clock only measures. Works at 390px wide and centres the same column on desktop. Use the palette variables already in `src/style.css`, monospace for the meta line, step label and timer. Build DOM with `textContent`, never `innerHTML`. Depends on the rep store and the coding item queue.
+  - File: `src/screens/coding-opening.js`, `src/main.js`, `src/style.css`
+  <!-- id: 23f5ac12-66dd-42c6-aff0-e7e0c48bef11 -->
