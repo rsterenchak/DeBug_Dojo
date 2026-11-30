@@ -77,7 +77,7 @@ function repoItem(id, level = 1) {
   return {
     id, kind: 'repo', level, title: `Issue ${id}`, report: 'Something fails.',
     sources: { tests: '✕ it fails', contract: 'GET / → 200', tree: 'src/app.js', app: 'listening on :3000' },
-    key: { firstSource: 'tests', leadsTo: 'src/app.js', compare: 'GET / returns 200.' },
+    key: { firstSource: 'tests', leadsTo: 'src/app.js', broken: 'GET / fails, although it should return 200.', compare: 'The contract says GET / returns 200.' },
   };
 }
 
@@ -100,6 +100,13 @@ test('every repo item has a report, all four sources and a full key', () => {
     assert.deepEqual(Object.keys(entry.sources).sort(), [...REPO_SOURCES].sort(), `${entry.id}: sources`);
     assert.ok(REPO_SOURCES.includes(entry.key.firstSource), `${entry.id}: firstSource`);
     assert.ok(entry.key.compare.trim().length > 0, `${entry.id}: compare is empty`);
+    assert.ok(typeof entry.key.broken === 'string' && entry.key.broken.trim().length > 0, `${entry.id}: broken is empty`);
+  }
+});
+
+test('every repo compare string reads as a full sentence', () => {
+  for (const entry of shippedRepo) {
+    assert.match(entry.key.compare, /^[A-Z]/, `${entry.id}: compare starts mid-sentence`);
   }
 });
 
@@ -151,8 +158,14 @@ test('checkItem names what is wrong with a malformed repo item', () => {
   assert.ok(problems.includes('sources.app is missing'));
   assert.ok(problems.some((p) => p.startsWith('key.firstSource')));
   assert.ok(problems.includes('key.leadsTo is missing'));
+  assert.ok(!problems.includes('key.broken is missing'));
   assert.ok(!problems.some((p) => p.startsWith('statement')), 'a repo item needs no statement');
   assert.ok(checkItem({ ...repoItem('r-y'), sources: undefined }).includes('sources.tests is missing'));
+
+  const noBroken = repoItem('r-b');
+  delete noBroken.key.broken;
+  assert.ok(checkItem(noBroken).includes('key.broken is missing'));
+  assert.ok(checkItem({ ...repoItem('r-c'), key: { ...repoItem('r-c').key, broken: '  ' } }).includes('key.broken is missing'));
 
   const second = (secondSource) => checkItem({ ...repoItem('r-z'), key: { ...repoItem('r-z').key, secondSource } });
   assert.deepEqual(second('app'), []);

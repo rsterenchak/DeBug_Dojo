@@ -40,8 +40,11 @@
 //                                               open next; another of
 //                                               REPO_SOURCES
 //       leadsTo:      'src/middleware/…',       the file it leads to
+//       broken:       '…',                      what is broken, in one
+//                                               sentence: what happens now
+//                                               against what should happen
 //       compare:      '…',                      what to compare against the
-//                                               contract
+//                                               contract, as a full sentence
 //     }
 //   }
 
@@ -89,7 +92,8 @@ function repoTextProblems(item) {
 }
 
 // What a repo key needs: the efficient first source, the second source when
-// there is one, the file it leads to, and what to compare against the contract.
+// there is one, the file it leads to, what is broken, and what to compare
+// against the contract.
 function repoKeyProblems(key) {
   const problems = [];
   if (!REPO_SOURCES.includes(key.firstSource)) {
@@ -103,6 +107,7 @@ function repoKeyProblems(key) {
     }
   }
   if (!isText(key.leadsTo)) problems.push('key.leadsTo is missing');
+  if (!isText(key.broken)) problems.push('key.broken is missing');
   if (!isText(key.compare)) problems.push('key.compare is missing');
   return problems;
 }

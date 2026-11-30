@@ -110,12 +110,12 @@ function repoRows(rep, item) {
     {
       label: "What's broken",
       mine: [answerText(rep, 'broken')],
-      key: [`It leads to ${key.leadsTo}`],
+      key: [key.broken],
     },
     {
       label: 'Where to look next',
       mine: [answerText(rep, 'next')],
-      key: [`Compare against the contract: ${key.compare}`],
+      key: [`Open ${key.leadsTo}`, key.compare],
     },
   );
   return rows;
@@ -124,9 +124,10 @@ function repoRows(rep, item) {
 // The comparison for one rep, as rows of { label, mine, key }, where `mine`
 // and `key` are lists of lines. A repo key is expected to carry
 // `firstSource` (one of the SOURCE_LABELS keys), optionally `secondSource`
-// (another of them), `leadsTo` (the file the sources lead to) and `compare`
-// (what to compare against the contract); a repo rep's answers are saved
-// under `broken` and `next`.
+// (another of them), `leadsTo` (the file the sources lead to), `broken` (what
+// is broken, in one sentence) and `compare` (what to compare against the
+// contract, as a full sentence); a repo rep's answers are saved under `broken`
+// and `next`.
 export function compareRows(rep, item) {
   return rep.kind === 'repo' ? repoRows(rep, item) : codingRows(rep, item);
 }

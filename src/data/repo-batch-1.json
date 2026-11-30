@@ -15,7 +15,8 @@
       "key": {
         "firstSource": "tests",
         "leadsTo": "src/lib/cartTotal.js",
-        "compare": "total is price × quantity summed over every item, so the sum cartTotal builds must use the quantity: two $12 mugs total 24."
+        "broken": "A cart item's quantity is ignored, so the total counts each item once instead of price times quantity.",
+        "compare": "The contract says total is price × quantity summed over every item, so the sum cartTotal builds must use the quantity: two $12 mugs total 24."
       }
     },
     {
@@ -33,7 +34,8 @@
       "key": {
         "firstSource": "tests",
         "leadsTo": "src/lib/normalizeEmail.js",
-        "compare": "emails match without regard to case, so normalizeEmail must lowercase the whole address as well as trim it."
+        "broken": "An email typed with capital letters fails to sign in, although emails should match without regard to case.",
+        "compare": "The contract says emails match without regard to case, so normalizeEmail must lowercase the whole address as well as trim it."
       }
     },
     {
@@ -51,7 +53,8 @@
       "key": {
         "firstSource": "tests",
         "leadsTo": "src/lib/addBusinessDays.js",
-        "compare": "dueOn counts Monday to Friday only, so the loop in addBusinessDays must skip Saturday and Sunday: Friday 2026-03-06 plus one day is Monday 2026-03-09."
+        "broken": "A due date lands on a Saturday, although terms count business days only, so Friday plus one day should be Monday.",
+        "compare": "The contract says dueOn counts Monday to Friday only, so the loop in addBusinessDays must skip Saturday and Sunday: Friday 2026-03-06 plus one day is Monday 2026-03-09."
       }
     },
     {
@@ -69,7 +72,8 @@
       "key": {
         "firstSource": "tests",
         "leadsTo": "src/middleware/requireOwner.js",
-        "compare": "DELETE /bookings/:id returns 204 when x-user-id equals the booking's ownerId, so check how requireOwner reads the user id and compares it with ownerId."
+        "broken": "The owner gets a 403 when cancelling their own booking, although the owner should get a 204.",
+        "compare": "The contract says DELETE /bookings/:id returns 204 when x-user-id equals the booking's ownerId, so check how requireOwner reads the user id and compares it with ownerId."
       }
     },
     {
@@ -87,7 +91,8 @@
       "key": {
         "firstSource": "tests",
         "leadsTo": "src/validation/signupSchema.js",
-        "compare": "one @ with a dot after it is a valid email and plus tags are allowed, so the email pattern in signupSchema must let a + through."
+        "broken": "Sign-up rejects an email with a plus tag as not valid, although plus tags are valid and should return 201.",
+        "compare": "The contract says one @ with a dot after it is a valid email and plus tags are allowed, so the email pattern in signupSchema must let a + through."
       }
     },
     {
@@ -105,7 +110,8 @@
       "key": {
         "firstSource": "tests",
         "leadsTo": "src/models/task.js",
-        "compare": "a created task comes back with done: false, and the route sends only a title, so check the default the task model gives done."
+        "broken": "A new task is created with done set to true, although every new task should start with done false.",
+        "compare": "The contract says a created task comes back with done: false, and the route sends only a title, so check the default the task model gives done."
       }
     },
     {
@@ -124,6 +130,7 @@
         "firstSource": "tests",
         "secondSource": "app",
         "leadsTo": "src/routes/invoices.js",
+        "broken": "A new invoice is saved without its amount, so the email prints NaN, although the amount sent should be stored and shown.",
         "compare": "The failing test only shows the email printing NaN. The app output shows the saved invoice already has amountCents null, so the fault is before the email. The contract says the POST body carries amountCents as an integer and a missing one gets a 400, so check which field the handler reads and saves."
       }
     },
@@ -143,6 +150,7 @@
         "firstSource": "tests",
         "secondSource": "contract",
         "leadsTo": "src/routes/export.js",
+        "broken": "The export prints each booking's date one day early, although a date should come out exactly as it was sent.",
         "compare": "The failing test shows the export one day early, and its command line sets TZ=America/Chicago. The contract says date is a calendar date with no time zone, stored and returned exactly as sent, and GET returns it correctly, so the stored value is right. Check how the export, or the csv helper it calls, turns the date into text: reading it as a UTC timestamp and formatting it in Chicago time gives the day before."
       }
     },
@@ -162,6 +170,7 @@
         "firstSource": "tests",
         "secondSource": "app",
         "leadsTo": "src/services/tokens.js",
+        "broken": "A fresh reset link is rejected as expired, although a token should last 60 minutes.",
         "compare": "The failing test only shows a fresh token answered with 410. The app log shows expiresAt 60 milliseconds after createdAt, and the contract says a token expires 60 minutes after it is created, so check how the token service turns RESET_TTL_MINUTES into expiresAt."
       }
     }
