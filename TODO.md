@@ -133,3 +133,32 @@
   - File: `src/screens/review.js`, `src/screens/coding-opening.js`, `src/screens/repo-opening.js`, `src/style.css`, `tests/review.test.js`, `CLAUDE.md`
   - Verify: 1300x900, 390x844 → / ; click "Start coding rep" ; click "I'm stuck on this step" ; click "I'm stuck on this step" ; click "I'm stuck on this step"
   <!-- id: 1fcb2a66-5371-4118-8d4e-2b312fe31489 -->
+
+- [ ] **[MEDIUM]** Give the repo review a real answer for "what's broken"
+  - Type: bug
+  - Description: Step 2 of a repo rep asks what is broken in one sentence, but the review sets that answer beside "It leads to <file>", which answers where to look, not what is wrong. Repo answer keys have no statement of the fault at all. Add a one-sentence `broken` to every repo key, show it in the "What's broken" row, and move the file into the "Where to look next" row with the comparison. After a repo rep at level 1, at 1300x900 and 390x844, the review's "What's broken" key must read as a sentence about the fault, and the "Where to look next" key must name the file to open followed by what to compare.
+  - Behavior:
+    1. Repo keys gain a required `broken`: one sentence saying what happens now against what should happen. `checkItem` in `src/content.js` reports `key.broken is missing` when it is absent or empty.
+    2. On the review, the "What's broken" row shows my answer beside `key.broken`.
+    3. The "Where to look next" row shows my answer beside two lines: "Open <leadsTo>" and then `key.compare` as written, with no "Compare against the contract:" prefix added by the code.
+    4. The "First source" and "Second source" rows, the stuck message and the mark buttons are unchanged.
+  - Content changes in `src/data/repo-batch-1.json` (use these sentences as written):
+    - r-101 `broken`: "A cart item's quantity is ignored, so the total counts each item once instead of price times quantity."
+    - r-102 `broken`: "An email typed with capital letters fails to sign in, although emails should match without regard to case."
+    - r-103 `broken`: "A due date lands on a Saturday, although terms count business days only, so Friday plus one day should be Monday."
+    - r-201 `broken`: "The owner gets a 403 when cancelling their own booking, although the owner should get a 204."
+    - r-202 `broken`: "Sign-up rejects an email with a plus tag as not valid, although plus tags are valid and should return 201."
+    - r-203 `broken`: "A new task is created with done set to true, although every new task should start with done false."
+    - r-301 `broken`: "A new invoice is saved without its amount, so the email prints NaN, although the amount sent should be stored and shown."
+    - r-302 `broken`: "The export prints each booking's date one day early, although a date should come out exactly as it was sent."
+    - r-303 `broken`: "A fresh reset link is rejected as expired, although a token should last 60 minutes."
+    - The six level 1 and 2 `compare` strings were written to follow the old prefix and start mid-sentence. Put "The contract says " in front of each and change nothing else in them, for example "The contract says total is price × quantity summed over every item, so the sum cartTotal builds must use the quantity: two $12 mugs total 24." The three level 3 `compare` strings are already full sentences and stay as they are.
+  - Acceptance criteria:
+    - Every shipped repo item has a non-empty `key.broken`, enforced in `tests/content.test.js`.
+    - No repo `compare` string starts with a lower-case letter.
+    - The review of a repo rep saved before this change still opens.
+    - The repo key description in the header comment of `src/content.js` lists `broken`.
+  - Out of scope: any layout change; coding items; reopening past reviews.
+  - File: `src/data/repo-batch-1.json`, `src/content.js`, `src/screens/review.js`, `tests/content.test.js`, `tests/review.test.js`
+  - Verify: 1300x900, 390x844 → / ; click "Start repo rep" ; click "Run the tests" ; click "Next: what's broken" ; click "I'm stuck on this step" ; click "I'm stuck on this step"
+  <!-- id: 5bce0f69-9d46-48ff-9397-f33b7c45e445 -->
