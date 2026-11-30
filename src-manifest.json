@@ -4,6 +4,7 @@
     "main.js",
     "queue.js",
     "screens/coding-opening.js",
+    "screens/review.js",
     "stats.js",
     "store.js",
     "style.css"
@@ -46,11 +47,12 @@
     },
     {
       "path": "main.js",
-      "lines": 86,
+      "lines": 85,
       "imports": [
         "content.js",
         "queue.js",
         "screens/coding-opening.js",
+        "screens/review.js",
         "stats.js",
         "store.js"
       ],
@@ -67,6 +69,16 @@
       "lines": 262,
       "imports": [],
       "purpose": "The coding opening: a statement, then three steps in a fixed order, each committed with its own time, ending in a saved rep."
+    },
+    {
+      "path": "screens/review.js",
+      "lines": 186,
+      "imports": [
+        "screens/coding-opening.js",
+        "stats.js",
+        "store.js"
+      ],
+      "purpose": "The review: my start beside the item's answer key, the time I took to commit to it, and a self-mark of matched, partly or missed."
     },
     {
       "path": "stats.js",
