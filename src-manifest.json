@@ -55,7 +55,7 @@
   "modules": [
     {
       "path": "content.js",
-      "lines": 148,
+      "lines": 160,
       "imports": [],
       "purpose": "Practice items, loaded from the JSON files under src/data/."
     },
@@ -96,7 +96,7 @@
     },
     {
       "path": "screens/repo-opening.js",
-      "lines": 342,
+      "lines": 356,
       "imports": [
         "content.js",
         "screens/coding-opening.js",
@@ -106,7 +106,7 @@
     },
     {
       "path": "screens/review.js",
-      "lines": 186,
+      "lines": 201,
       "imports": [
         "screens/coding-opening.js",
         "stats.js",
