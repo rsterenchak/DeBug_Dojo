@@ -4,7 +4,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { historyState, mountHistory, shortClock, dayHeading, MISSING_TITLE, UNMARKED, EMPTY_TEXT } from '../src/screens/history.js';
+import { historyState, mountHistory, shortClock, dayHeading, clearTodayText, clearAllText, MISSING_TITLE, UNMARKED, EMPTY_TEXT, CLEAR_TODAY, CLEAR_ALL } from '../src/screens/history.js';
 import { mountReview } from '../src/screens/review.js';
 import { homeState } from '../src/screens/home.js';
 import { createStore, STORAGE_KEY } from '../src/store.js';
@@ -94,13 +94,25 @@ function fakeDocument() {
       get textContent() { return self.children.map((kid) => (typeof kid === 'string' ? kid : kid.textContent)).join(''); },
       set textContent(value) { self.children = value === '' ? [] : [String(value)]; },
       append(...kids) { self.children.push(...kids); },
+      replaceChildren(...kids) { self.children = [...kids]; },
+      focus() { focused = self; },
       setAttribute() {},
       addEventListener(type, fn) { listeners[type] = fn; },
       click() { listeners.click?.(); },
     };
     return self;
   }
-  return { createElement: node, createElementNS: (ns, tag) => node(tag) };
+  let focused = null;
+  const keyListeners = new Set();
+  return {
+    createElement: node,
+    createElementNS: (ns, tag) => node(tag),
+    addEventListener: (type, fn) => { if (type === 'keydown') keyListeners.add(fn); },
+    removeEventListener: (type, fn) => { if (type === 'keydown') keyListeners.delete(fn); },
+    press: (key) => { for (const fn of keyListeners) fn({ key }); },
+    get focused() { return focused; },
+    get keyListenerCount() { return keyListeners.size; },
+  };
 }
 
 function findAll(root, match, found = []) {
@@ -191,5 +203,125 @@ test('marks changed from History reach the level shown on home', () => {
       assert.deepEqual(shown, ['history']);
     }
     assert.equal(homeState(levelOne, store.listReps(), today).coding.level, 2);
+  });
+});
+
+test('the confirmation questions match the count', () => {
+  assert.equal(clearTodayText(1), "Delete today's 1 rep? Its item becomes unseen again.");
+  assert.equal(clearTodayText(3), "Delete today's 3 reps? Their items become unseen again.");
+  assert.equal(clearAllText(4), 'Delete all 4 reps? Every item becomes unseen again and the streak resets.');
+});
+
+test('historyState marks only today\'s day as today', () => {
+  const days = historyState(items, [rep('a', 'c-1'), rep('b', 'c-2', { daysAgo: 1 })], today);
+  assert.deepEqual(days.map((day) => day.isToday), [true, false]);
+});
+
+// Reps relative to the real clock, since History reads the real date: one
+// made a minute ago, and one made a minute before today began.
+function realReps() {
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const todayAt = Math.max(startOfToday, now.getTime() - 60_000);
+  return {
+    todayRep: (id, itemId, offset = 0) => ({ ...rep(id, itemId), createdAt: todayAt + offset }),
+    yesterdayRep: (id, itemId) => ({ ...rep(id, itemId), createdAt: startOfToday - 60_000 }),
+  };
+}
+
+const byText = (root, text) => findAll(root, (n) => n.tag === 'button' && n.textContent === text);
+const confirms = (root) => findAll(root, (n) => n.className === 'history-confirm');
+
+test('"clear" sits only on today\'s heading and deletes today\'s reps after its confirmation', () => {
+  withDocument(() => {
+    const store = createStore(memoryStorage());
+    const { todayRep, yesterdayRep } = realReps();
+    store.addRep(yesterdayRep('y', 'c-1'));
+    store.addRep(todayRep('t1', 'c-2'));
+    store.addRep(todayRep('t2', 'r-1', 1));
+    const container = document.createElement('main');
+    const cleanup = mountHistory(container, {}, { store, items, show: () => {} });
+
+    const heads = findAll(container, (n) => n.className === 'history-day-head');
+    assert.equal(heads.length, 2);
+    assert.equal(byText(heads[0], CLEAR_TODAY).length, 1);
+    assert.equal(byText(heads[1], CLEAR_TODAY).length, 0, 'other days have no link');
+    assert.equal(byText(container, CLEAR_ALL).length, 1);
+    assert.equal(confirms(container).length, 0);
+
+    // Opening shows the question above today's rows and deletes nothing.
+    byText(container, CLEAR_TODAY)[0].click();
+    const [box] = confirms(container);
+    assert.equal(findAll(box, (n) => n.className === 'history-confirm-text')[0].textContent, clearTodayText(2));
+    const todayBlock = findAll(container, (n) => n.className === 'history-day')[0];
+    assert.equal(todayBlock.children[1], box, 'the confirmation sits directly under the heading');
+    assert.equal(document.focused?.textContent, 'Cancel');
+    assert.equal(store.listReps().length, 3);
+
+    // Cancel closes it and changes nothing.
+    byText(container, 'Cancel')[0].click();
+    assert.equal(confirms(container).length, 0);
+    assert.equal(store.listReps().length, 3);
+
+    // Escape does the same.
+    byText(container, CLEAR_TODAY)[0].click();
+    document.press('Escape');
+    assert.equal(confirms(container).length, 0);
+    assert.equal(store.listReps().length, 3);
+
+    // Delete removes only today's reps and redraws.
+    byText(container, CLEAR_TODAY)[0].click();
+    byText(container, 'Delete')[0].click();
+    assert.deepEqual(store.listReps().map((r) => r.id), ['y']);
+    assert.equal(findAll(container, (n) => n.className === 'history-day').length, 1);
+    assert.equal(byText(container, CLEAR_TODAY).length, 0);
+    assert.equal(confirms(container).length, 0);
+
+    cleanup();
+    assert.equal(document.keyListenerCount, 0, 'leaving History stops listening for Escape');
+  });
+});
+
+test('"Clear everything" deletes every rep after its confirmation, and only one confirmation is open', () => {
+  withDocument(() => {
+    const store = createStore(memoryStorage());
+    const { todayRep, yesterdayRep } = realReps();
+    store.addRep(yesterdayRep('y', 'c-1'));
+    store.addRep(todayRep('t', 'c-2'));
+    const container = document.createElement('main');
+    mountHistory(container, {}, { store, items, show: () => {} });
+
+    byText(container, CLEAR_TODAY)[0].click();
+    byText(container, CLEAR_ALL)[0].click();
+    assert.equal(confirms(container).length, 1, 'opening one closes the other');
+    assert.equal(findAll(confirms(container)[0], (n) => n.className === 'history-confirm-text')[0].textContent, clearAllText(2));
+    assert.equal(byText(container, 'Delete').length, 0);
+    assert.equal(store.listReps().length, 2);
+
+    byText(container, 'Delete everything')[0].click();
+    assert.deepEqual(store.listReps(), []);
+    assert.deepEqual(findAll(container, (n) => n.className === 'history-empty').map((n) => n.textContent), [EMPTY_TEXT]);
+    assert.equal(byText(container, CLEAR_TODAY).length, 0);
+    assert.equal(byText(container, CLEAR_ALL).length, 0);
+  });
+});
+
+test('clearing today frees its items and home recalculates from what remains', () => {
+  withDocument(() => {
+    const store = createStore(memoryStorage());
+    const { todayRep } = realReps();
+    store.addRep(todayRep('t', 'c-1'));
+    const before = homeState(items, store.listReps());
+    assert.equal(before.streak, 1);
+
+    const container = document.createElement('main');
+    mountHistory(container, {}, { store, items, show: () => {} });
+    byText(container, CLEAR_TODAY)[0].click();
+    assert.equal(findAll(container, (n) => n.className === 'history-confirm-text')[0].textContent, clearTodayText(1));
+    byText(container, 'Delete')[0].click();
+
+    const after = homeState(items, store.listReps());
+    assert.equal(after.streak, 0);
+    assert.deepEqual(store.listReps(), []);
   });
 });

@@ -4,7 +4,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { streak, timeToStart, trend, currentLevel, repsByDay } from '../src/stats.js';
+import { streak, timeToStart, trend, currentLevel, repsByDay, todaysReps } from '../src/stats.js';
 
 // A local time as epoch milliseconds. Months are 1-based here for reading.
 const at = (year, month, day, hour = 12, minute = 0) =>
@@ -227,4 +227,17 @@ test('repsByDay leaves the reps it is given untouched and returns no days for no
   repsByDay(reps);
   assert.deepEqual(reps.map((rep) => rep.id), ['a', 'b']);
   assert.deepEqual(repsByDay([]), []);
+});
+
+test('todaysReps takes a rep from 00:01 today but not one from 23:59 yesterday', () => {
+  const today = new Date(2026, 10, 30, 9);
+  const reps = [
+    { id: 'late', createdAt: at(2026, 11, 29, 23, 59) },
+    { id: 'early', createdAt: at(2026, 11, 30, 0, 1) },
+    { id: 'morning', createdAt: at(2026, 11, 30, 8) },
+  ];
+  assert.deepEqual(todaysReps(reps, today).map((rep) => rep.id), ['early', 'morning']);
+  // Exactly the reps repsByDay lists under "today".
+  assert.deepEqual(repsByDay(reps, today)[0].reps.map((rep) => rep.id).sort(), ['early', 'morning']);
+  assert.deepEqual(todaysReps([], today), []);
 });

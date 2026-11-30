@@ -461,8 +461,17 @@ body {
   margin-top: 20px;
 }
 
+/* A day's heading, with today's "clear" link at the right end of the row. */
+.history-day-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
 .history-day-heading {
-  margin: 0 0 8px;
+  margin: 0;
   font-family: var(--font-mono);
   font-size: 13px;
   font-weight: 400;
@@ -524,6 +533,60 @@ button.history-row {
 
 .history-row.unmarked .history-row-detail {
   color: var(--accent);
+}
+
+/* The deleting links and buttons read in the fail colour. */
+.history-clear,
+.history-delete {
+  color: var(--fail);
+}
+
+.history-day-head .history-clear {
+  margin: 0;
+  padding: 0 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+/* "Clear everything", set apart below the last day by a rule. */
+.history-clear-all {
+  display: flex;
+  flex-direction: column;
+  margin-top: 28px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+}
+
+.history-clear-all > .history-clear {
+  align-self: flex-start;
+  margin: 0;
+  padding: 4px 0;
+}
+
+/* The inline confirmation before a delete: the question, then Cancel and the
+   deleting button side by side. */
+.history-confirm {
+  margin: 4px 0 8px;
+  padding: 12px 14px;
+  background: var(--raised);
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+}
+
+.history-confirm-text {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.history-confirm-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.history-confirm-actions .button-secondary {
+  flex: 1;
 }
 
 .history-empty {
