@@ -6,3 +6,10 @@
   - Implementation notes: Per project.md Constraints, the streak, time-to-start and level are always recalculated from the records and never stored as counters. Pass the storage object into `src/store.js` so it can be tested in Node with an in-memory stand-in; cover streak gaps across midnight, the level-up rule and record round-trips in `tests/stats.test.js` and `tests/store.test.js`. No npm dependencies.
   - File: `src/store.js`, `src/stats.js`, `tests/store.test.js`, `tests/stats.test.js`
   <!-- id: 5f05754b-8c9d-4e3e-8b8f-f4311fef7229 -->
+
+- [ ] **[MEDIUM]** Add the item content format, a seed batch of coding items and an unseen-item queue
+  - Type: feature
+  - Description: Add `src/data/index.json`, which lists the content batch files, and `src/data/coding-batch-1.json` with original coding items — each with `id`, `kind: "coding"`, `level` (1–3), `title`, `statement`, and a `key` holding the ask in one sentence, a worked example with its result, the pattern, and the tell-tale words. Aim for at least six items per level, written to the decoding-difficulty table in project.md Constraints (level 1 plain and obvious, level 2 a story wrapper with one term of art, level 3 the ask defined through a process or table). Create `src/content.js` that fetches the index and every batch it lists, and `src/queue.js` with a pure `nextItem(items, reps, kind, level)` that returns an item never seen in a rep, plus `remaining(items, reps, kind, level)` so the UI can warn when fewer than five unseen items are left; when none are left it returns null rather than a repeat.
+  - Implementation notes: Adding a batch must only mean adding a JSON file and its name in `src/data/index.json`. Every item must be original — no questions taken from any assessment platform. Fetch with relative paths so the site works from a sub-path. Test the queue and a schema check of every listed batch in `tests/content.test.js`.
+  - File: `src/data/index.json`, `src/data/coding-batch-1.json`, `src/content.js`, `src/queue.js`, `tests/content.test.js`
+  <!-- id: ff6c094f-16c7-4ce4-83df-c78ff77f1a8a -->
