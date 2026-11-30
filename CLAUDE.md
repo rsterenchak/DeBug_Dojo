@@ -4,35 +4,13 @@ This file is the agent's primary architectural reference for this repository. It
 
 ---
 
-## Onboarding checklist (delete this section after you finish)
-
-`onboard.sh` already did the mechanical part: every `{{…}}` placeholder in this
-file is filled, the workflows exist, the manifest variant is picked, and this repo
-is registered as an inject target. Two things it cannot do, because they need
-someone who knows the code:
-
-- [ ] Fill in **Key files in this repo** below — the load-bearing files under
-      `src/`, one line each. Without it every run greps blindly; with it
-      the run goes to the right file first.
-- [ ] Fill in the **conventions** a run must honor that the code does not make
-      obvious: where files live if not under `src/`, what must never be
-      introduced, how work is split. On coursework, put these in the Assignment
-      context section and include the assignment's own rules (a single
-      stylesheet, no frameworks, one entry per graded requirement, and so on).
-
-If any `{{…}}` remains anywhere in this file, `onboard.sh` missed it — fill it by
-hand. Then delete this section: the row Check in the PWA warns while it is still
-here, so a run never reads a stub thinking it is the reference.
-
----
-
 ## What this project is
 
 **Project name:** DeBug_Dojo
 
-**Description:** (fill in a one-line description)
+**Description:** Opening-move practice for timed coding assessments: short reps that train the first minutes of a coding question and of a fix-the-bug repo task. `project.md` is the brief.
 
-**Stack:** ESM (type: module)
+**Stack:** Vanilla HTML, CSS and JavaScript as ES modules (`"type": "module"`). No framework, no bundler, no npm dependencies.
 
 **Source directory:** `src/`
 
@@ -40,9 +18,9 @@ here, so a run never reads a stub thinking it is the reference.
 
 **Test command:** `npm run test:run`
 
-**Build command:** `npm run build`
+**Build command:** None. There is no build step; the browser loads `index.html` and `src/` as they are.
 
-**Deploys to:** GitHub Pages
+**Deploys to:** Cloudflare, at `https://debug-dojo.rsterenchak.workers.dev`, by `.github/workflows/deploy-cloudflare.yml` on every push to `main`. GitHub Pages also serves `main` and is where the source manifest is published.
 
 ---
 
@@ -57,7 +35,7 @@ This repo is wired into a broader automation pipeline. Understanding the pipelin
 2. The entry injects into this repo's `TODO.md` via the Cloudflare worker `todo-injector-worker`.
 3. `claude-run.yml` dispatches automatically on inject, picking up the new entry.
 4. Claude Code (Opus, via Max plan) runs in CI, reads the entry, implements the change, runs tests, opens a PR.
-5. If tests pass, the PR auto-merges. `deploy.yml` then runs, building and deploying as configured.
+5. If tests pass, the PR auto-merges. `deploy-cloudflare.yml` then publishes the site files to Cloudflare; nothing is built.
 6. The PWA's Runs tab tracks the PR's status via localStorage-backed polling.
 
 **Two distinct Claude roles in this pipeline:**
@@ -93,20 +71,41 @@ The in-app Claude assistant's chat (Sonnet) gets context through three distinct 
 
 ## Key files in this repo
 
-> Fill this in with the actual load-bearing files. Aim for 1-line descriptions. Example structure:
->
-> - `src/main.js` (or equivalent entry point) — what it does
-> - `src/dataLayer.js` — data model / state — note if ALL mutations route through here
-> - `src/components/Foo.jsx` — what it does
-> - `tests/dataLayer.test.js` — test coverage for the data layer
->
-> Including this section honestly is high-leverage. Without it the agent has to grep blindly; with it the agent goes to the right file first.
+- `index.html` — the only page. Loads `src/style.css` and `src/main.js` with relative paths.
+- `src/main.js` — entry point. Mounts the current screen into `#app`.
+- `src/store.js` — rep records in local storage, one record per rep with an id and a creation time. ALL reads and writes of rep data go through `createStore`; nothing derived is stored.
+- `src/stats.js` — pure functions that derive the streak, time-to-start, trend and current level from the rep records. Holds the level-up rule.
+- `src/content.js` — loads practice items from `src/data/` through `src/data/index.json`, and validates each item with `checkItem`.
+- `src/queue.js` — pure functions that pick the next unseen item for a kind and level, and count what is left.
+- `src/data/index.json` — the list of batch files. `src/data/coding-batch-1.json` is the first batch of coding items.
+- `src/style.css` — all styling. The palette is a set of CSS variables at the top.
+- `tests/` — one test file per module, plus `tests/site.test.js`, which checks that every file `index.html` references exists and is referenced by a relative path.
+- `project.md` — the brief: goals, screens, look, constraints, out of scope.
+- `docs/mockups/` — the chosen layouts for the coding opening and the repo opening.
+
+---
+
+## Conventions for this repo
+
+These come from `project.md`. Where the two disagree, `project.md` wins.
+
+- **No build step, no framework, no npm dependencies.** Do not add a bundler, a package, or a `build` script. Tests run on Node's built-in runner (`node --test`).
+- **Relative paths only.** The same files are served from a GitHub Pages sub-path and from the root of the Cloudflare origin, so a path starting with `/` breaks one of them.
+- **No backend and no sign-in.** All progress stays in the browser's local storage, per device. Do not add sync, accounts, or network calls for user data.
+- **Rep records are the only stored state.** The streak, time-to-start and level are always recalculated in `src/stats.js`. Never store them as counters.
+- **Content is data.** Practice items live in JSON batch files under `src/data/`. Adding a batch means adding its file and its name in `src/data/index.json`, never a code change. Every item is original and carries its level and an answer key.
+- **Levels describe how hard an item is to decode, not how hard the algorithm is.** The table in `project.md` defines the three levels.
+- **Phone width first.** The opening screens are designed at 390px wide; a desktop shows the same column centred. Full runs are desktop only.
+- **One theme, one accent.** Use the CSS variables in `src/style.css`. Do not add a light and dark switch or new accent colours.
+- **Where a screen has a mockup in `docs/mockups/`, build it as drawn.** Do not invent a design for a screen that has none; keep to the palette and the existing screens.
+- **Out of scope stays out.** `project.md` lists what this app deliberately is not: a built-in code editor or judge, a browsable problem bank, points or leaderboards, other users, time limits on reps. Do not add them.
+- **Publishing.** The Cloudflare deploy publishes every file in the repo except those listed in `.siteignore`. A new top-level file or folder that is not part of the site needs a line there.
 
 ---
 
 ## Hard rollback
 
-If a shipped change is bad in a way fix-forward via iterate cannot quickly cure: open the offending PR in GitHub mobile or web, tap **Revert**, merge the revert PR. `deploy.yml` runs automatically and rollback ships in ~2 minutes.
+If a shipped change is bad in a way fix-forward via iterate cannot quickly cure: open the offending PR in GitHub mobile or web, tap **Revert**, merge the revert PR. `deploy-cloudflare.yml` runs automatically and rollback ships in ~2 minutes.
 
 **There is no in-app revert button by design.** ~95% of issues fix-forward cleanly through iterate, and an unused safety button decays. For the ~5% case, the manual revert path above is the answer.
 
@@ -192,6 +191,14 @@ Entries in `TODO.md` follow a strict format because an automated parser reads th
 ---
 
 ## Placeholder text
+
+**This repo is an exception to the lorem ipsum rule below.** Reading real text is what the app trains, so its text is the product:
+
+- Practice items in `src/data/` are always real and complete: statements, bug reports, API contracts, test output, and every field of an answer key. Never lorem ipsum, at any length.
+- On-screen copy is always real, at any length: prompts, hints, review text, empty states and notices.
+- A wrong answer key trains a wrong start. When a change adds or edits an item, check its worked example by working it through, and keep every tell a phrase that appears in the statement.
+
+The rest of this section still applies, including the rule on comments and the rule against AI references in shipped artifacts.
 
 - This rule applies to user-facing display prose only. Code comments are NOT
   placeholder text — they are always real, meaningful, and written per
