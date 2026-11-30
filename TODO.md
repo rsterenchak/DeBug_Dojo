@@ -87,7 +87,7 @@
   - Verify: 1300x900, 390x844 → / ; click "Start repo rep" ; click "Run the tests"
   <!-- id: 5b185978-d719-4def-b287-e4c519bede33 -->
 
-- [ ] **[MEDIUM]** Require an answer to move on from a typed step, with a deliberate "I'm stuck" link
+- [x] **[MEDIUM]** Require an answer to move on from a typed step, with a deliberate "I'm stuck" link — Completed: 2026-11-30
   - Type: feature
   - Description: Every typed step can be passed with an empty box: pressing Next three times in the coding opening saves a rep with no answers, spends the item for good, and puts a few-second start into the time-to-start trend. Make moving on require an answer, and make skipping a deliberate choice. On each typed step the Next button is disabled while the field is empty, and a quiet text link under the actions, "I'm stuck on this step", records the step as stuck and moves on. At 390x844 and 1300x900 the first step of a new coding rep must show the primary button in its disabled style and the link beneath it in the accent colour, with nothing else moved.
   - Behavior:

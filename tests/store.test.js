@@ -49,6 +49,16 @@ test('a rep round-trips through storage with every field intact', () => {
   assert.ok(storage.getItem(STORAGE_KEY).startsWith('['));
 });
 
+test('a rep with a stuck list keeps it, and a rep without one gets none', () => {
+  const storage = memoryStorage();
+  const store = fixedStore(storage);
+  store.addRep({ kind: 'coding', answers: { ask: 'a', example: '', pattern: 'p' }, stuck: ['example'] });
+  store.addRep({ kind: 'coding', answers: { ask: 'a', example: '', pattern: 'p' } });
+  const [stuck, old] = createStore(storage).listReps();
+  assert.deepEqual(stuck.stuck, ['example']);
+  assert.equal('stuck' in old, false);
+});
+
 test('addRep fills defaults and keeps reps in the order they were added', () => {
   const store = fixedStore();
   store.addRep({ kind: 'coding', itemId: 'c-1' });

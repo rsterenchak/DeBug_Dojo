@@ -135,6 +135,51 @@ test('back from step 2 of a level 3 rep keeps both sources, their order and the 
   assert.equal(session.answer(), 'The saved invoice has no amount.');
 });
 
+test('steps 2 and 3 need an answer or a deliberate stuck, saved in the stuck list', () => {
+  const clock = manualClock();
+  const session = createRepoSession({ item, level: 2, now: clock.now });
+  assert.equal(session.stuck(), null);
+  assert.equal(session.index, 0, 'stuck does nothing on step 1');
+  session.open('tests');
+  session.next();
+  assert.equal(session.canAdvance, false);
+  session.next();
+  assert.equal(session.index, 1, 'an empty step 2 is not committed');
+  session.setAnswer(' \n ');
+  assert.equal(session.canAdvance, false);
+  session.setAnswer('The owner gets a 403.');
+  assert.equal(session.canAdvance, true);
+  session.stuck();
+  assert.equal(session.index, 2);
+  assert.equal(session.answer(1), '');
+  assert.equal(session.finish(), null, 'step 3 needs an answer too');
+  clock.advance(30_000);
+  const rep = session.stuck();
+  assert.deepEqual(rep.answers, { broken: '', next: '' });
+  assert.deepEqual(rep.stuck, ['broken', 'next']);
+  assert.deepEqual(rep.events.map((event) => event.type), ['shown', 'source', 'step', 'step', 'step', 'review']);
+  assert.equal(rep.mark, null);
+  assert.equal(startTime(rep), '00:30');
+  assert.deepEqual(compareRows(rep, item).slice(1).map((row) => row.mine), [['Stuck on this step.'], ['Stuck on this step.']]);
+});
+
+test('going back to a stuck repo step shows it empty, and a later answer clears it', () => {
+  const session = createRepoSession({ item: levelThreeItem, level: 3, now: manualClock().now });
+  session.open('tests');
+  session.open('contract');
+  session.next();
+  session.stuck();
+  session.back();
+  assert.equal(session.answer(), '');
+  assert.equal(session.canAdvance, false);
+  session.setAnswer('The total ignores the discount.');
+  session.next();
+  session.setAnswer('cart.js against the contract.');
+  const rep = session.finish();
+  assert.deepEqual(rep.stuck, []);
+  assert.equal(rep.answers.broken, 'The total ignores the discount.');
+});
+
 test('back keeps the typed text and the opened sources, and records nothing', () => {
   const clock = manualClock();
   const session = createRepoSession({ item, level: 2, now: clock.now });
@@ -199,6 +244,7 @@ function fakeDocument() {
       textContent: '',
       value: '',
       hidden: false,
+      disabled: false,
       children: [],
       attributes: {},
       get className() { return [...classes].join(' '); },
@@ -271,9 +317,20 @@ test('the mounted screen records the first tap, then saves the rep and opens the
     assert.equal(source('API contract').children[1].textContent, '⌄');
     assert.equal(source('Run the tests').children[1].textContent, 'opened first · 00:26', 'the first tap stays first');
 
+    const stuck = byClass('stuck-link')[0];
+    assert.equal(stuck.hidden, true, 'step 1 keeps its own rule and has no stuck link');
+    stuck.click();
+    assert.equal(field.hidden, true, 'the link does nothing on step 1');
+
     next.click();
     assert.equal(field.hidden, false);
+    assert.equal(stuck.hidden, false);
+    assert.equal(next.hidden, false, 'a typed step shows Next');
+    assert.equal(next.disabled, true, 'but disabled while the field is empty');
+    next.click();
+    assert.equal(byClass('step-count')[0].textContent, 'step 2 of 3', 'an empty Next does not move on');
     field.type('The owner gets a 403, and it should be a 204.');
+    assert.equal(next.disabled, false);
     next.click();
     field.type('requireOwner, against x-user-id.');
     next.click();

@@ -191,6 +191,20 @@ body {
   display: none;
 }
 
+/* The deliberate skip on a typed step: a quiet text link, centred under the
+   actions row. */
+.stuck-link {
+  align-self: center;
+  margin: 12px auto 0;
+  padding: 4px 6px;
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--accent);
+  cursor: pointer;
+}
+
 /* Message screens: loading errors, an empty queue, a saved rep. They keep the
    phone column's width at every window size. */
 .notice {

@@ -13,6 +13,9 @@
 //     itemId:    'c-014',                    the item from the content files
 //     events:    [{ type, at, ... }],         in the order they happened
 //     answers:   { ... },                    whatever the user typed, by step
+//     stuck:     ['example'],                optional; the answer names of the
+//                                           steps committed with "I'm stuck",
+//                                           whose answers are saved empty
 //     mark:      null | 'matched' | 'partly' | 'missed'
 //   }
 //
@@ -85,6 +88,8 @@ export function createStore(storage, { key = STORAGE_KEY, now = () => Date.now()
       answers: fields.answers ? { ...fields.answers } : {},
       mark: fields.mark ?? null,
     };
+    // Reps saved before stuck steps were recorded have no list, and keep none.
+    if (Array.isArray(fields.stuck)) rep.stuck = [...fields.stuck];
     checkKind(rep.kind);
     checkMark(rep.mark);
 

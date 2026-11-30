@@ -32,6 +32,9 @@ export const STEPS = [
   },
 ];
 
+// The link that commits a typed step as stuck.
+export const STUCK_LABEL = "I'm stuck on this step";
+
 // Statements longer than this many characters are folded until "Show all".
 export const FOLD_AT = 120;
 
@@ -57,13 +60,60 @@ export function foldText(text, limit = FOLD_AT) {
   return { text: `${head}…`, folded: true };
 }
 
+// Whether `text` counts as an answer: anything but nothing or only whitespace.
+export function hasAnswer(text) {
+  return typeof text === 'string' && text.trim() !== '';
+}
+
 // One rep in progress. `now` can be replaced so tests get predictable times.
 // The statement counts as shown the moment the session is created.
+//
+// A step is committed only with an answer, or deliberately as stuck: stuck
+// saves an empty answer and lists the step's answer name in the rep's `stuck`.
+// Committing the step again with text takes it off that list, so the last
+// commit wins as it does for the times.
 export function createSession({ item, level, now = () => Date.now() }) {
   const shownAt = now();
   const events = [{ type: 'shown', at: shownAt }];
   const answers = Object.fromEntries(STEPS.map((step) => [step.answer, '']));
+  const stuck = new Set();
   let index = 0;
+
+  // The step on screen can be committed only once its field has an answer.
+  function canAdvance() {
+    return hasAnswer(answers[STEPS[index].answer]);
+  }
+
+  // Record the commit of the step on screen and move on, or, on the last
+  // step, return the fields for store.addRep with the statement's shown time
+  // as the rep's creation time.
+  function commit(asStuck) {
+    const name = STEPS[index].answer;
+    if (asStuck) {
+      answers[name] = '';
+      stuck.add(name);
+    } else {
+      stuck.delete(name);
+    }
+
+    const at = now();
+    events.push({ type: 'step', step: index + 1, at });
+    if (index < STEPS.length - 1) {
+      index += 1;
+      return null;
+    }
+    events.push({ type: 'review', at });
+    return {
+      createdAt: shownAt,
+      kind: 'coding',
+      level,
+      itemId: item.id,
+      events: events.map((event) => ({ ...event })),
+      answers: { ...answers },
+      stuck: STEPS.map((step) => step.answer).filter((answer) => stuck.has(answer)),
+      mark: null,
+    };
+  }
 
   return {
     shownAt,
@@ -81,6 +131,10 @@ export function createSession({ item, level, now = () => Date.now() }) {
       return index === STEPS.length - 1;
     },
 
+    get canAdvance() {
+      return canAdvance();
+    },
+
     answer(stepIndex = index) {
       return answers[STEPS[stepIndex].answer];
     },
@@ -90,11 +144,11 @@ export function createSession({ item, level, now = () => Date.now() }) {
     },
 
     // Commit the step on screen and move to the next one. Committing a step
-    // again after going back records it again, so the last commit wins.
+    // again after going back records it again, so the last commit wins. An
+    // empty step is not committed, and the last step commits through finish.
     next() {
-      if (index === STEPS.length - 1) return;
-      events.push({ type: 'step', step: index + 1, at: now() });
-      index += 1;
+      if (index === STEPS.length - 1 || !canAdvance()) return;
+      commit(false);
     },
 
     // Return to the previous step. The typed text of every step is kept, and
@@ -104,19 +158,17 @@ export function createSession({ item, level, now = () => Date.now() }) {
     },
 
     // Commit the last step and open the review. Returns the fields for
-    // store.addRep, with the statement's shown time as the rep's creation time.
+    // store.addRep, or null while the last step has no answer.
     finish() {
-      const at = now();
-      events.push({ type: 'step', step: STEPS.length, at }, { type: 'review', at });
-      return {
-        createdAt: shownAt,
-        kind: 'coding',
-        level,
-        itemId: item.id,
-        events: events.map((event) => ({ ...event })),
-        answers: { ...answers },
-        mark: null,
-      };
+      if (index !== STEPS.length - 1 || !canAdvance()) return null;
+      return commit(false);
+    },
+
+    // Commit the step on screen as stuck, exactly as next or finish would,
+    // with an empty answer. Returns the rep's fields on the last step and
+    // null on the others.
+    stuck() {
+      return commit(true);
     },
   };
 }
@@ -192,14 +244,21 @@ export function mountCodingOpening(container, { item, level }, { store, show, no
   const title = el('h1', 'step-title');
   const hint = el('p', 'step-hint');
   const field = el('textarea', 'step-field');
-  field.addEventListener('input', () => session.setAnswer(field.value));
-
   const actions = el('div', 'actions');
   const backButton = el('button', 'button-secondary', 'Back');
   backButton.type = 'button';
   const nextButton = el('button', 'button-primary');
   nextButton.type = 'button';
   actions.append(backButton, nextButton);
+
+  // Skipping a step is a deliberate choice, never an empty Next.
+  const stuckButton = el('button', 'stuck-link', STUCK_LABEL);
+  stuckButton.type = 'button';
+
+  field.addEventListener('input', () => {
+    session.setAnswer(field.value);
+    nextButton.disabled = !session.canAdvance;
+  });
 
   const folded = buildStatement(item.statement);
   folded.classList.add('narrow-only');
@@ -215,6 +274,7 @@ export function mountCodingOpening(container, { item, level }, { store, show, no
     field,
     el('div', 'grow'),
     actions,
+    stuckButton,
   );
   screen.append(readPane, workPane);
   container.append(screen);
@@ -230,6 +290,7 @@ export function mountCodingOpening(container, { item, level }, { store, show, no
     field.setAttribute('aria-label', step.label);
     backButton.hidden = index === 0;
     nextButton.textContent = step.next;
+    nextButton.disabled = !session.canAdvance;
   }
 
   backButton.addEventListener('click', () => {
@@ -238,18 +299,33 @@ export function mountCodingOpening(container, { item, level }, { store, show, no
     field.focus();
   });
 
+  // Show the step the session moved to, or save the rep once `fields` says
+  // the last step was committed.
   let finished = false;
-  nextButton.addEventListener('click', () => {
-    if (finished) return;
-    if (!session.isLast) {
-      session.next();
+  function afterCommit(fields) {
+    if (!fields) {
       renderStep();
       field.focus();
       return;
     }
     finished = true;
-    const rep = store.addRep(session.finish());
+    const rep = store.addRep(fields);
     show('review', { repId: rep.id, item });
+  }
+
+  nextButton.addEventListener('click', () => {
+    if (finished || !session.canAdvance) return;
+    if (!session.isLast) {
+      session.next();
+      afterCommit(null);
+      return;
+    }
+    afterCommit(session.finish());
+  });
+
+  stuckButton.addEventListener('click', () => {
+    if (finished) return;
+    afterCommit(session.stuck());
   });
 
   function tick() {
