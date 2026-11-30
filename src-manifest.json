@@ -62,7 +62,7 @@
         },
         {
           "file": "style.css",
-          "line": 473
+          "line": 472
         }
       ]
     },
@@ -78,7 +78,7 @@
         },
         {
           "file": "style.css",
-          "line": 219
+          "line": 218
         }
       ]
     }
@@ -114,7 +114,7 @@
     },
     {
       "path": "screens/coding-opening.js",
-      "lines": 402,
+      "lines": 401,
       "imports": [],
       "purpose": "The coding opening: a statement, then three steps in a fixed order, each committed with its own time, ending in a saved rep."
     },
@@ -138,7 +138,7 @@
     },
     {
       "path": "screens/repo-opening.js",
-      "lines": 423,
+      "lines": 422,
       "imports": [
         "content.js",
         "screens/coding-opening.js",
