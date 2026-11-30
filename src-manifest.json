@@ -1,10 +1,25 @@
 {
   "files": [
     "main.js",
+    "stats.js",
+    "store.js",
     "style.css"
   ],
   "srcRoot": "src",
-  "regions": [],
+  "regions": [
+    {
+      "selector": "#createdAt",
+      "label": "Created At",
+      "file": "store.js",
+      "line": 33,
+      "files": [
+        {
+          "file": "store.js",
+          "line": 33
+        }
+      ]
+    }
+  ],
   "hasDom": true,
   "lens": "ui",
   "modules": [
@@ -13,6 +28,18 @@
       "lines": 20,
       "imports": [],
       "purpose": "App entry point."
+    },
+    {
+      "path": "stats.js",
+      "lines": 105,
+      "imports": [],
+      "purpose": "Figures derived from the rep records in store.js."
+    },
+    {
+      "path": "store.js",
+      "lines": 126,
+      "imports": [],
+      "purpose": "Rep records, kept as one JSON array in local storage."
     }
   ]
 }
