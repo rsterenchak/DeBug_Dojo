@@ -54,15 +54,15 @@
       "selector": ".history-row",
       "label": "History Row",
       "file": "screens/history.js",
-      "line": 78,
+      "line": 100,
       "files": [
         {
           "file": "screens/history.js",
-          "line": 78
+          "line": 100
         },
         {
           "file": "style.css",
-          "line": 472
+          "line": 481
         }
       ]
     },
@@ -70,11 +70,11 @@
       "selector": ".text-link",
       "label": "Text Link",
       "file": "screens/history.js",
-      "line": 66,
+      "line": 88,
       "files": [
         {
           "file": "screens/history.js",
-          "line": 66
+          "line": 88
         },
         {
           "file": "style.css",
@@ -120,7 +120,7 @@
     },
     {
       "path": "screens/history.js",
-      "lines": 116,
+      "lines": 220,
       "imports": [
         "stats.js"
       ],
@@ -159,13 +159,13 @@
     },
     {
       "path": "stats.js",
-      "lines": 133,
+      "lines": 141,
       "imports": [],
       "purpose": "Figures derived from the rep records in store.js."
     },
     {
       "path": "store.js",
-      "lines": 131,
+      "lines": 149,
       "imports": [],
       "purpose": "Rep records, kept as one JSON array in local storage."
     }
