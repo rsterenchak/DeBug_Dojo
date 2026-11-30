@@ -33,7 +33,8 @@ const repoItem = {
   key: {
     firstSource: 'tests',
     leadsTo: 'src/middleware/requireOwner.js',
-    compare: 'DELETE /bookings/:id returns 204 for the booking owner.',
+    broken: 'The owner gets a 403 when cancelling their own booking, although the owner should get a 204.',
+    compare: 'The contract says DELETE /bookings/:id returns 204 for the booking owner.',
   },
 };
 
@@ -125,9 +126,12 @@ test('a repo rep shows my first source and later order beside the key', () => {
   assert.deepEqual(rows[0].mine, ['Opened first: API contract', 'Then: Run the tests, File tree']);
   assert.deepEqual(rows[0].key, ['Run the tests']);
   assert.deepEqual(rows[1].mine, ['The owner gets a 403 instead of a 204.']);
-  assert.deepEqual(rows[1].key, ['It leads to src/middleware/requireOwner.js']);
+  assert.deepEqual(rows[1].key, ['The owner gets a 403 when cancelling their own booking, although the owner should get a 204.']);
   assert.deepEqual(rows[2].mine, ['The ownership middleware, against the contract.']);
-  assert.deepEqual(rows[2].key, ['Compare against the contract: DELETE /bookings/:id returns 204 for the booking owner.']);
+  assert.deepEqual(rows[2].key, [
+    'Open src/middleware/requireOwner.js',
+    'The contract says DELETE /bookings/:id returns 204 for the booking owner.',
+  ]);
 });
 
 test('a repo rep for an item without a second source has no "Second source" row', () => {
