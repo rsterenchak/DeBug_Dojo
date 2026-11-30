@@ -4,6 +4,7 @@
     "main.js",
     "queue.js",
     "screens/coding-opening.js",
+    "screens/home.js",
     "screens/review.js",
     "stats.js",
     "store.js",
@@ -47,13 +48,12 @@
     },
     {
       "path": "main.js",
-      "lines": 85,
+      "lines": 72,
       "imports": [
         "content.js",
-        "queue.js",
         "screens/coding-opening.js",
+        "screens/home.js",
         "screens/review.js",
-        "stats.js",
         "store.js"
       ],
       "purpose": "App entry point and screen router."
@@ -69,6 +69,16 @@
       "lines": 262,
       "imports": [],
       "purpose": "The coding opening: a statement, then three steps in a fixed order, each committed with its own time, ending in a saved rep."
+    },
+    {
+      "path": "screens/home.js",
+      "lines": 193,
+      "imports": [
+        "queue.js",
+        "screens/coding-opening.js",
+        "stats.js"
+      ],
+      "purpose": "The home screen: the streak, the current level, the recent time-to-start figures at that level, and the buttons that start a rep."
     },
     {
       "path": "screens/review.js",
