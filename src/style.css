@@ -340,8 +340,8 @@ body {
 }
 
 /* Home: the streak and level, the time-to-start strip, and the start
-   buttons at the bottom. It keeps the phone column's width at every window
-   size. */
+   buttons at the bottom. Below 900px it is the phone column; from 900px it is
+   one wider centred column (see the media query at the end). */
 .home {
   width: 100%;
   max-width: 390px;
@@ -442,8 +442,8 @@ body {
   cursor: not-allowed;
 }
 
-/* History: every rep under its day, newest first, in the phone column's
-   width at every window size. A row is a button that reopens the review. */
+/* History: every rep under its day, newest first, in the same column as
+   home at every width. A row is a button that reopens the review. */
 .history {
   width: 100%;
   max-width: 390px;
@@ -655,6 +655,41 @@ button.history-row {
   .home,
   .history {
     min-height: 0;
+  }
+
+  /* Home and History are one centred column, wider than the phone's but
+     narrower than the two panes. */
+  .home,
+  .history {
+    max-width: 720px;
+  }
+
+  /* Home on a desktop: streak, level and latest start in one row, and the
+     two starts side by side at equal width. */
+  .home-stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .home-stat.wide-only {
+    display: flex;
+  }
+
+  .home-actions {
+    flex-direction: row;
+  }
+
+  .home-actions .button-primary,
+  .home-actions .button-secondary {
+    flex: 1;
+  }
+
+  /* On the openings the header's 13px meta sits on the baseline of the 20px
+     timer, so its line starts 8px below the pane's top. The reading pane
+     starts at the same line. The review's header has no timer and needs
+     none. */
+  .coding-opening .pane-read,
+  .repo-opening .pane-read {
+    padding-top: 8px;
   }
 
   .pane-read .statement {
