@@ -5,6 +5,7 @@
     "queue.js",
     "screens/coding-opening.js",
     "screens/home.js",
+    "screens/repo-opening.js",
     "screens/review.js",
     "stats.js",
     "store.js",
@@ -35,6 +36,18 @@
           "line": 33
         }
       ]
+    },
+    {
+      "selector": "#r-201",
+      "label": "R 201",
+      "file": "content.js",
+      "line": 26,
+      "files": [
+        {
+          "file": "content.js",
+          "line": 26
+        }
+      ]
     }
   ],
   "hasDom": true,
@@ -42,17 +55,18 @@
   "modules": [
     {
       "path": "content.js",
-      "lines": 90,
+      "lines": 148,
       "imports": [],
       "purpose": "Practice items, loaded from the JSON files under src/data/."
     },
     {
       "path": "main.js",
-      "lines": 72,
+      "lines": 74,
       "imports": [
         "content.js",
         "screens/coding-opening.js",
         "screens/home.js",
+        "screens/repo-opening.js",
         "screens/review.js",
         "store.js"
       ],
@@ -79,6 +93,16 @@
         "stats.js"
       ],
       "purpose": "The home screen: the streak, the current level, the recent time-to-start figures at that level, and the buttons that start a rep."
+    },
+    {
+      "path": "screens/repo-opening.js",
+      "lines": 342,
+      "imports": [
+        "content.js",
+        "screens/coding-opening.js",
+        "screens/review.js"
+      ],
+      "purpose": "The repo opening: a bug report, then three steps in a fixed order."
     },
     {
       "path": "screens/review.js",
