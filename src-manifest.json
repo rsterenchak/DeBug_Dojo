@@ -64,7 +64,7 @@
     },
     {
       "path": "screens/coding-opening.js",
-      "lines": 246,
+      "lines": 262,
       "imports": [],
       "purpose": "The coding opening: a statement, then three steps in a fixed order, each committed with its own time, ending in a saved rep."
     },
