@@ -29,11 +29,11 @@
       "selector": "#createdAt",
       "label": "Created At",
       "file": "store.js",
-      "line": 33,
+      "line": 36,
       "files": [
         {
           "file": "store.js",
-          "line": 33
+          "line": 36
         }
       ]
     },
@@ -80,7 +80,7 @@
     },
     {
       "path": "screens/coding-opening.js",
-      "lines": 262,
+      "lines": 338,
       "imports": [],
       "purpose": "The coding opening: a statement, then three steps in a fixed order, each committed with its own time, ending in a saved rep."
     },
@@ -96,7 +96,7 @@
     },
     {
       "path": "screens/repo-opening.js",
-      "lines": 356,
+      "lines": 423,
       "imports": [
         "content.js",
         "screens/coding-opening.js",
@@ -106,7 +106,7 @@
     },
     {
       "path": "screens/review.js",
-      "lines": 201,
+      "lines": 206,
       "imports": [
         "screens/coding-opening.js",
         "stats.js",
@@ -122,7 +122,7 @@
     },
     {
       "path": "store.js",
-      "lines": 126,
+      "lines": 131,
       "imports": [],
       "purpose": "Rep records, kept as one JSON array in local storage."
     }
