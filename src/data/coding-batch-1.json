@@ -108,13 +108,13 @@
       "id": "c-203",
       "kind": "coding",
       "level": 2,
-      "title": "Library desk cover",
-      "statement": "A small library records each loan as an interval of days [out, back], both days included. The front desk needs cover on every day at least one book is out. Given the loans in any order, return the stretches of days that need cover as a list of non-overlapping intervals, sorted by start day. Loans that overlap or share a day belong to the same stretch.",
+      "title": "Reading room supervisor",
+      "statement": "A library's reading room is booked in slots written as [start, end], with both times given in hours on a 24-hour clock. A supervisor must be in the room for as long as at least one booking is running. Given the bookings in any order, return the periods that need a supervisor as a list of non-overlapping intervals, sorted by start time. Bookings that overlap or touch at an endpoint belong to the same period.",
       "key": {
         "ask": "Merge overlapping intervals and return them sorted.",
         "example": { "input": "[[5, 8], [1, 3], [2, 4], [9, 10]]", "result": "[[1, 4], [5, 8], [9, 10]]" },
         "pattern": "Sort by start, then merge each interval into the last one when they overlap.",
-        "tells": ["interval", "in any order", "overlap or share a day", "non-overlapping"]
+        "tells": ["in any order", "overlap or touch at an endpoint", "non-overlapping intervals"]
       }
     },
     {
@@ -135,7 +135,7 @@
       "kind": "coding",
       "level": 2,
       "title": "Elevation questions",
-      "statement": "A cycling club logs the elevation change for each kilometre of a route, which can be negative on descents. Riders send in many queries of the form [a, b], asking for the total change from kilometre a to kilometre b, both included. Return the answers in the order the queries arrived.",
+      "statement": "A cycling club logs the elevation change for each kilometre of a route. Kilometres are numbered from 0, and a change can be negative on a descent. Riders send in many queries of the form [a, b], asking for the total change from kilometre a to kilometre b, both included. Return the answers in the order the queries arrived.",
       "key": {
         "ask": "Answer many range-sum questions over the same array.",
         "example": { "input": "changes [2, -1, 3, 4], queries [[0, 2], [1, 3]]", "result": "[4, 6]" },
