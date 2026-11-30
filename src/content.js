@@ -20,34 +20,47 @@
 //                                            point to the pattern
 //     }
 //   }
+//
+// A repo item looks like:
+//   {
+//     id:      'r-201',
+//     kind:    'repo',
+//     level:   1 | 2 | 3,
+//     title:   'Issue: booking cancellation',   the bug report's title
+//     report:  '…',                             the bug report's body
+//     sources: {                                canned output of each source,
+//       tests: '…', contract: '…',              shown as monospace text
+//       tree:  '…', app: '…',
+//     },
+//     key: {
+//       firstSource: 'tests',                   one of REPO_SOURCES
+//       leadsTo:     'src/middleware/…',        the file it leads to
+//       compare:     '…',                       what to compare against the
+//                                               contract
+//     }
+//   }
 
 export const DATA_DIR = new URL('./data/', import.meta.url);
 export const INDEX_FILE = 'index.json';
 export const LEVELS = [1, 2, 3];
 
-const ITEM_KINDS = ['coding'];
+// The four sources a repo opening offers, in the order it lists them.
+export const REPO_SOURCES = ['tests', 'contract', 'tree', 'app'];
+
+const ITEM_KINDS = ['coding', 'repo'];
 
 function isText(value) {
   return typeof value === 'string' && value.trim() !== '';
 }
 
-// Every way `item` falls short of the item format, as readable sentences. An
-// empty list means the item is usable.
-export function checkItem(item) {
-  if (!item || typeof item !== 'object') return ['item is not an object'];
+// What a coding item shows: its statement.
+function codingTextProblems(item) {
+  return isText(item.statement) ? [] : ['statement is missing'];
+}
 
+// What a coding key needs: the ask, a worked example, the pattern and its tells.
+function codingKeyProblems(key) {
   const problems = [];
-  if (!isText(item.id)) problems.push('id is missing');
-  if (!ITEM_KINDS.includes(item.kind)) problems.push(`kind ${item.kind} is not one of ${ITEM_KINDS.join(', ')}`);
-  if (!LEVELS.includes(item.level)) problems.push(`level ${item.level} is not 1, 2 or 3`);
-  if (!isText(item.title)) problems.push('title is missing');
-  if (!isText(item.statement)) problems.push('statement is missing');
-
-  const key = item.key;
-  if (!key || typeof key !== 'object') {
-    problems.push('key is missing');
-    return problems;
-  }
   if (!isText(key.ask)) problems.push('key.ask is missing');
   if (!key.example || !isText(key.example.input) || !isText(key.example.result)) {
     problems.push('key.example needs an input and a result');
@@ -56,6 +69,51 @@ export function checkItem(item) {
   if (!Array.isArray(key.tells) || key.tells.length === 0 || !key.tells.every(isText)) {
     problems.push('key.tells needs at least one word or phrase');
   }
+  return problems;
+}
+
+// What a repo item shows: the bug report and the output of all four sources.
+function repoTextProblems(item) {
+  const problems = [];
+  if (!isText(item.report)) problems.push('report is missing');
+  const sources = item.sources && typeof item.sources === 'object' ? item.sources : {};
+  for (const source of REPO_SOURCES) {
+    if (!isText(sources[source])) problems.push(`sources.${source} is missing`);
+  }
+  return problems;
+}
+
+// What a repo key needs: the efficient first source, the file it leads to,
+// and what to compare against the contract.
+function repoKeyProblems(key) {
+  const problems = [];
+  if (!REPO_SOURCES.includes(key.firstSource)) {
+    problems.push(`key.firstSource ${key.firstSource} is not one of ${REPO_SOURCES.join(', ')}`);
+  }
+  if (!isText(key.leadsTo)) problems.push('key.leadsTo is missing');
+  if (!isText(key.compare)) problems.push('key.compare is missing');
+  return problems;
+}
+
+// Every way `item` falls short of the item format for its kind, as readable
+// sentences. An empty list means the item is usable.
+export function checkItem(item) {
+  if (!item || typeof item !== 'object') return ['item is not an object'];
+
+  const repo = item.kind === 'repo';
+  const problems = [];
+  if (!isText(item.id)) problems.push('id is missing');
+  if (!ITEM_KINDS.includes(item.kind)) problems.push(`kind ${item.kind} is not one of ${ITEM_KINDS.join(', ')}`);
+  if (!LEVELS.includes(item.level)) problems.push(`level ${item.level} is not 1, 2 or 3`);
+  if (!isText(item.title)) problems.push('title is missing');
+  problems.push(...(repo ? repoTextProblems(item) : codingTextProblems(item)));
+
+  const key = item.key;
+  if (!key || typeof key !== 'object') {
+    problems.push('key is missing');
+    return problems;
+  }
+  problems.push(...(repo ? repoKeyProblems(key) : codingKeyProblems(key)));
   return problems;
 }
 
