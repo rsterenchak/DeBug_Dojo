@@ -4,6 +4,7 @@
     "main.js",
     "queue.js",
     "screens/coding-opening.js",
+    "screens/history.js",
     "screens/home.js",
     "screens/repo-opening.js",
     "screens/review.js",
@@ -48,6 +49,38 @@
           "line": 26
         }
       ]
+    },
+    {
+      "selector": ".history-row",
+      "label": "History Row",
+      "file": "screens/history.js",
+      "line": 78,
+      "files": [
+        {
+          "file": "screens/history.js",
+          "line": 78
+        },
+        {
+          "file": "style.css",
+          "line": 473
+        }
+      ]
+    },
+    {
+      "selector": ".text-link",
+      "label": "Text Link",
+      "file": "screens/history.js",
+      "line": 66,
+      "files": [
+        {
+          "file": "screens/history.js",
+          "line": 66
+        },
+        {
+          "file": "style.css",
+          "line": 219
+        }
+      ]
     }
   ],
   "hasDom": true,
@@ -61,10 +94,11 @@
     },
     {
       "path": "main.js",
-      "lines": 74,
+      "lines": 76,
       "imports": [
         "content.js",
         "screens/coding-opening.js",
+        "screens/history.js",
         "screens/home.js",
         "screens/repo-opening.js",
         "screens/review.js",
@@ -85,8 +119,16 @@
       "purpose": "The coding opening: a statement, then three steps in a fixed order, each committed with its own time, ending in a saved rep."
     },
     {
+      "path": "screens/history.js",
+      "lines": 116,
+      "imports": [
+        "stats.js"
+      ],
+      "purpose": "History: every saved rep under its day, newest first, each row opening that rep's review."
+    },
+    {
       "path": "screens/home.js",
-      "lines": 193,
+      "lines": 198,
       "imports": [
         "queue.js",
         "screens/coding-opening.js",
@@ -106,7 +148,7 @@
     },
     {
       "path": "screens/review.js",
-      "lines": 228,
+      "lines": 241,
       "imports": [
         "screens/coding-opening.js",
         "screens/repo-opening.js",
@@ -117,7 +159,7 @@
     },
     {
       "path": "stats.js",
-      "lines": 105,
+      "lines": 133,
       "imports": [],
       "purpose": "Figures derived from the rep records in store.js."
     },
