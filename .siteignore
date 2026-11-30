@@ -1,0 +1,24 @@
+# Repo files that are not part of the published site, one tar exclude pattern
+# per line, each anchored at the repo root with "./". The Cloudflare deploy
+# copies everything else into _site/ and publishes that folder, so a new site
+# folder (data/, assets/) ships without any change here.
+./.git
+./.github
+./.claude
+./.wrangler
+./node_modules
+./_site
+./docs
+./tests
+./scripts
+./patches
+./*.md
+./package.json
+./package-lock.json
+./wrangler.jsonc
+./src-manifest.json
+./src-symbols.json
+./src-tours.json
+./src-book.json
+./.gitignore
+./.siteignore

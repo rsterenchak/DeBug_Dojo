@@ -1,0 +1,42 @@
+name: Deploy to Cloudflare
+
+# Publishes the site to https://debug-dojo.rsterenchak.workers.dev on every
+# push to main. There is no build: the site files are copied as they are.
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'TODO.md'
+      - 'docs/**'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      # 'true' once the CLOUDFLARE_API_TOKEN repo secret exists. A step's `if:`
+      # cannot read `secrets` directly, so the steps below check this flag and
+      # are skipped until the secret is added.
+      HAS_CLOUDFLARE_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+
+      - name: Collect the site files
+        # Everything in the repo except what .siteignore lists goes into
+        # _site/, which is the folder wrangler.jsonc publishes.
+        run: |
+          mkdir _site
+          tar -c --anchored --no-wildcards-match-slash --exclude-from=.siteignore . | tar -x -C _site
+          echo "Files to publish:"
+          (cd _site && find . -type f | sort)
+          test -f _site/index.html
+
+      - name: Deploy to Cloudflare Workers
+        if: env.HAS_CLOUDFLARE_TOKEN == 'true'
+        run: npx --yes wrangler@4 deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

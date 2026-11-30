@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeBug Dojo mockup: repo opening</title>
+<!--
+  Surface: Repo opening ("first tap counts"). The four frames below show the
+  states of one rep side by side.
+
+  Behaviour this mockup stands for:
+  - The bug report is visible from the start, folded at the top; "Show all"
+    expands it in place. It is never one of the scored choices.
+  - Step 1 offers four closed sources: Run the tests, API contract, File tree,
+    Run the app. The FIRST one opened is recorded with its time and is the
+    scored answer for the rep.
+  - After the first tap the chosen source is shown open. The other three stay
+    available; opening them is allowed, and their order is recorded for the
+    review but not scored.
+  - Step 2 asks what is broken in one sentence. Step 3 asks which file to open
+    next and what to compare it against. "Check my start" opens the review.
+  - The timer counts up and is always visible. Back is allowed; the clock keeps
+    running. There is no time limit.
+  - Designed at 390px wide; on a desktop the same column is centred.
+
+  Palette (dusk): background #14202B, raised #1B2A37, hairline #2A3B4A,
+  text #E6EDF2, secondary #8DA2B3, accent #5DCAA5 with #04342C text on it.
+-->
+<style>
+  body { margin: 0; padding: 24px; background: #0E1720; color: #E6EDF2;
+         font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .frames { display: flex; flex-wrap: wrap; gap: 24px; }
+  .label { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px;
+           color: #8DA2B3; margin: 0 0 8px; }
+  .screen { width: 390px; min-height: 740px; box-sizing: border-box; background: #14202B;
+            border: 1px solid #2A3B4A; border-radius: 20px; padding: 20px;
+            display: flex; flex-direction: column; }
+  .top { display: flex; justify-content: space-between; align-items: baseline;
+         font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .meta { font-size: 13px; color: #8DA2B3; }
+  .timer { font-size: 20px; color: #5DCAA5; }
+  .report { margin-top: 16px; background: #1B2A37; border: 1px solid #2A3B4A;
+            border-radius: 10px; padding: 12px; font-size: 14px; line-height: 1.5; color: #8DA2B3; }
+  .report strong { color: #E6EDF2; font-weight: 500; display: block; }
+  .report a { color: #5DCAA5; text-decoration: none; }
+  .bars { display: flex; gap: 6px; margin: 22px 0 8px; }
+  .bars span { flex: 1; height: 4px; border-radius: 2px; background: #2A3B4A; }
+  .bars .on { background: #5DCAA5; }
+  .step { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; color: #8DA2B3; }
+  h1 { font-size: 22px; font-weight: 500; line-height: 1.3; margin: 8px 0 4px; }
+  .hint { font-size: 14px; color: #8DA2B3; margin: 0 0 12px; line-height: 1.5; }
+  .source { display: flex; justify-content: space-between; align-items: center; width: 100%;
+            box-sizing: border-box; background: transparent; color: #E6EDF2; text-align: left;
+            border: 1px solid #2A3B4A; border-radius: 10px; padding: 14px; margin-top: 8px;
+            font: inherit; font-size: 16px; cursor: pointer; }
+  .source span { color: #8DA2B3; }
+  .source.first { border-color: #5DCAA5; }
+  .source.first span { color: #5DCAA5; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+  pre { margin: 8px 0 0; background: #1B2A37; border: 1px solid #2A3B4A; border-radius: 10px;
+        padding: 12px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px;
+        line-height: 1.5; color: #E6EDF2; white-space: pre-wrap; }
+  pre .fail { color: #F09595; }
+  pre .dim { color: #8DA2B3; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 130px; background: #1B2A37;
+             color: #E6EDF2; border: 1px solid #2A3B4A; border-radius: 10px; padding: 12px;
+             font: inherit; font-size: 16px; line-height: 1.5; resize: vertical; }
+  .grow { flex: 1; }
+  .note { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; color: #8DA2B3; margin-top: 12px; }
+  .actions { display: flex; gap: 10px; margin-top: 16px; }
+  .back, .next { font: inherit; font-size: 15px; border-radius: 10px; padding: 12px 14px; cursor: pointer; }
+  .back { background: transparent; color: #E6EDF2; border: 1px solid #2A3B4A; }
+  .next { flex: 1; background: #5DCAA5; color: #04342C; border: 1px solid #5DCAA5; font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="frames">
+
+  <section>
+    <p class="label">step 1: nothing opened yet</p>
+    <div class="screen">
+      <div class="top"><span class="meta">repo · level 2</span><span class="timer">00:21</span></div>
+      <div class="report"><strong>Issue: booking cancellation</strong>Signed-in users can't cancel their own bookings. Pressing Cancel shows an error and the booking stays in My bookings… <a href="#">Show all</a></div>
+      <div class="bars"><span class="on"></span><span></span><span></span></div>
+      <div class="step">step 1 of 3</div>
+      <h1>What do you open first?</h1>
+      <button class="source">Run the tests <span>›</span></button>
+      <button class="source">API contract <span>›</span></button>
+      <button class="source">File tree <span>›</span></button>
+      <button class="source">Run the app <span>›</span></button>
+      <div class="grow"></div>
+      <div class="note">your first tap is recorded</div>
+    </div>
+  </section>
+
+  <section>
+    <p class="label">step 1: after the first tap</p>
+    <div class="screen">
+      <div class="top"><span class="meta">repo · level 2</span><span class="timer">00:34</span></div>
+      <div class="report"><strong>Issue: booking cancellation</strong>Signed-in users can't cancel their own bookings. Pressing Cancel shows an error and the booking stays in My bookings… <a href="#">Show all</a></div>
+      <div class="bars"><span class="on"></span><span></span><span></span></div>
+      <div class="step">step 1 of 3</div>
+      <button class="source first">Run the tests <span>opened first · 00:26</span></button>
+<pre><span class="fail">✕ owner can cancel their own booking</span>
+  expected status 204, received 403
+<span class="dim">✓ another user cannot cancel it
+✓ unknown booking returns 404</span></pre>
+      <button class="source">API contract <span>›</span></button>
+      <button class="source">File tree <span>›</span></button>
+      <button class="source">Run the app <span>›</span></button>
+      <div class="grow"></div>
+      <div class="actions"><button class="next">Next: what's broken</button></div>
+    </div>
+  </section>
+
+  <section>
+    <p class="label">step 2: what's broken</p>
+    <div class="screen">
+      <div class="top"><span class="meta">repo · level 2</span><span class="timer">01:48</span></div>
+      <div class="report"><strong>Issue: booking cancellation</strong>Signed-in users can't cancel their own bookings. Pressing Cancel shows an error and the booking stays in My bookings… <a href="#">Show all</a></div>
+      <div class="bars"><span class="on"></span><span class="on"></span><span></span></div>
+      <div class="step">step 2 of 3</div>
+      <h1>Say what's broken in one sentence</h1>
+      <p class="hint">What happens now, against what should happen.</p>
+      <textarea aria-label="What is broken in one sentence">The owner gets a 403 when cancelling their own booking, and it should be a 204.</textarea>
+      <div class="grow"></div>
+      <div class="actions"><button class="back">Back</button><button class="next">Next: where to look</button></div>
+    </div>
+  </section>
+
+  <section>
+    <p class="label">step 3: where to look next</p>
+    <div class="screen">
+      <div class="top"><span class="meta">repo · level 2</span><span class="timer">02:30</span></div>
+      <div class="report"><strong>Issue: booking cancellation</strong>Signed-in users can't cancel their own bookings. Pressing Cancel shows an error and the booking stays in My bookings… <a href="#">Show all</a></div>
+      <div class="bars"><span class="on"></span><span class="on"></span><span class="on"></span></div>
+      <div class="step">step 3 of 3</div>
+      <h1>Which file next, and what do you compare?</h1>
+      <p class="hint">Name the file and the thing you'd check it against.</p>
+      <textarea aria-label="The file to open next and what to compare">routes/bookings.js, the DELETE handler. Compare how it reads the user id with the x-user-id header in the contract.</textarea>
+      <div class="grow"></div>
+      <div class="actions"><button class="back">Back</button><button class="next">Check my start</button></div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

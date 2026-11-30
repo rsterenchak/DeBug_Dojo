@@ -1,0 +1,58 @@
+/* All styling for DeBug Dojo. The palette is the "dusk" direction from
+   project.md (Look and feel): one accent, one theme, no light/dark switch. */
+
+:root {
+  --bg: #14202B;
+  --raised: #1B2A37;
+  --hairline: #2A3B4A;
+  --text: #E6EDF2;
+  --text-secondary: #8DA2B3;
+  --accent: #5DCAA5;
+  --on-accent: #04342C;
+
+  /* Sans for statements and prompts; mono for labels, the timer and stats. */
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, Menlo, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* One centred column: phone width is the design size, and a desktop shows the
+   same column in the middle of the window. */
+#app {
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 24px 20px;
+}
+
+.app-name {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.placeholder-title {
+  margin: 48px 0 8px;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.placeholder-body {
+  margin: 0;
+  color: var(--text-secondary);
+}

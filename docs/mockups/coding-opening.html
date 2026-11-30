@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeBug Dojo mockup: coding opening</title>
+<!--
+  Surface: Coding opening (stepped). One step is on screen at a time; the three
+  frames below show the three steps of the same rep side by side.
+
+  Behaviour this mockup stands for:
+  - The statement is folded at the top on every step; "Show all" expands it in place.
+  - Steps run in a fixed order: 1 the ask in one sentence, 2 a worked example,
+    3 a pattern guess. The primary button names the next step.
+  - The timer counts up from the moment the statement is shown and is always visible.
+  - "Back" returns to the previous step with its text kept; the clock keeps running.
+  - There is no time limit. Step 3's button ends the rep and opens the review.
+  - Designed at 390px wide; on a desktop the same column is centred.
+
+  Palette (dusk): background #14202B, raised #1B2A37, hairline #2A3B4A,
+  text #E6EDF2, secondary #8DA2B3, accent #5DCAA5 with #04342C text on it.
+-->
+<style>
+  body { margin: 0; padding: 24px; background: #0E1720; color: #E6EDF2;
+         font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .frames { display: flex; flex-wrap: wrap; gap: 24px; }
+  .label { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px;
+           color: #8DA2B3; margin: 0 0 8px; }
+  .screen { width: 390px; min-height: 700px; box-sizing: border-box; background: #14202B;
+            border: 1px solid #2A3B4A; border-radius: 20px; padding: 20px;
+            display: flex; flex-direction: column; }
+  .top { display: flex; justify-content: space-between; align-items: baseline;
+         font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .meta { font-size: 13px; color: #8DA2B3; }
+  .timer { font-size: 20px; color: #5DCAA5; }
+  .statement { margin-top: 16px; background: #1B2A37; border: 1px solid #2A3B4A;
+               border-radius: 10px; padding: 12px; font-size: 14px; line-height: 1.5;
+               color: #8DA2B3; }
+  .statement a { color: #5DCAA5; text-decoration: none; }
+  .bars { display: flex; gap: 6px; margin: 22px 0 8px; }
+  .bars span { flex: 1; height: 4px; border-radius: 2px; background: #2A3B4A; }
+  .bars .on { background: #5DCAA5; }
+  .step { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; color: #8DA2B3; }
+  h1 { font-size: 22px; font-weight: 500; line-height: 1.3; margin: 8px 0 4px; }
+  .hint { font-size: 14px; color: #8DA2B3; margin: 0 0 12px; line-height: 1.5; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 150px; background: #1B2A37;
+             color: #E6EDF2; border: 1px solid #2A3B4A; border-radius: 10px; padding: 12px;
+             font: inherit; font-size: 16px; line-height: 1.5; resize: vertical; }
+  .grow { flex: 1; }
+  .actions { display: flex; gap: 10px; margin-top: 16px; }
+  button { font: inherit; font-size: 15px; border-radius: 10px; padding: 12px 14px; cursor: pointer; }
+  .back { background: transparent; color: #E6EDF2; border: 1px solid #2A3B4A; }
+  .next { flex: 1; background: #5DCAA5; color: #04342C; border: 1px solid #5DCAA5; font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="frames">
+
+  <section>
+    <p class="label">step 1: the ask</p>
+    <div class="screen">
+      <div class="top"><span class="meta">coding · level 2</span><span class="timer">00:48</span></div>
+      <div class="statement">During a warehouse audit, each shelf holds a row of bins with item counts. An auditor picks one unbroken run of bins… <a href="#">Show all</a></div>
+      <div class="bars"><span class="on"></span><span></span><span></span></div>
+      <div class="step">step 1 of 3</div>
+      <h1>Say the ask in one sentence</h1>
+      <p class="hint">Plain words. No story, no code.</p>
+      <textarea aria-label="The ask in one sentence">Longest unbroken stretch where the biggest value is at most double the smallest.</textarea>
+      <div class="grow"></div>
+      <div class="actions"><button class="next">Next: worked example</button></div>
+    </div>
+  </section>
+
+  <section>
+    <p class="label">step 2: worked example</p>
+    <div class="screen">
+      <div class="top"><span class="meta">coding · level 2</span><span class="timer">02:05</span></div>
+      <div class="statement">During a warehouse audit, each shelf holds a row of bins with item counts. An auditor picks one unbroken run of bins… <a href="#">Show all</a></div>
+      <div class="bars"><span class="on"></span><span class="on"></span><span></span></div>
+      <div class="step">step 2 of 3</div>
+      <h1>Work one example by hand</h1>
+      <p class="hint">Pick a small input and write the answer you expect.</p>
+      <textarea aria-label="A worked example">[4, 2, 3, 8, 5] gives 3, from [4, 2, 3]. Adding 8 breaks it because 8 is more than double 2.</textarea>
+      <div class="grow"></div>
+      <div class="actions"><button class="back">Back</button><button class="next">Next: pattern guess</button></div>
+    </div>
+  </section>
+
+  <section>
+    <p class="label">step 3: pattern guess</p>
+    <div class="screen">
+      <div class="top"><span class="meta">coding · level 2</span><span class="timer">02:40</span></div>
+      <div class="statement">During a warehouse audit, each shelf holds a row of bins with item counts. An auditor picks one unbroken run of bins… <a href="#">Show all</a></div>
+      <div class="bars"><span class="on"></span><span class="on"></span><span class="on"></span></div>
+      <div class="step">step 3 of 3</div>
+      <h1>Name the pattern</h1>
+      <p class="hint">Your best guess, and the words in the statement that point to it.</p>
+      <textarea aria-label="Pattern guess">Sliding window. "Unbroken run" and "longest" point to it.</textarea>
+      <div class="grow"></div>
+      <div class="actions"><button class="back">Back</button><button class="next">Check my start</button></div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>
