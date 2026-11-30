@@ -230,7 +230,7 @@
   - Verify: 1300x900, 1600x900, 1000x500, 390x844 → /, / ; click "History"
   <!-- id: 63562fc4-66e4-4f0c-8945-3fbadb93bf09 -->
 
-- [ ] **[MEDIUM]** Add a "clear" link on today's heading in History, and a "Clear everything" link at the bottom
+- [x] **[MEDIUM]** Add a "clear" link on today's heading in History, and a "Clear everything" link at the bottom — Completed: 2026-11-30
   - Type: feature
   - Description: The only way to remove test reps is to clear the site's stored data in the browser. Add a "clear" link beside today's day heading in History that deletes today's reps after an inline confirmation, and a quieter "Clear everything" link at the bottom of History that deletes all reps after its own confirmation. Deleted reps free their items, so those items are served again, and the streak, level and trend follow at once because they are always derived from the reps that remain. At 390x844 and 1300x900, with one rep made today, History must show "today · 1 rep" with a "clear" link at the right end of that heading in the fail colour, and a "Clear everything" link below the last day.
   - Behavior:

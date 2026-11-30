@@ -127,5 +127,23 @@ export function createStore(storage, { key = STORAGE_KEY, now = () => Date.now()
     return read();
   }
 
-  return { addRep, updateRep, listReps };
+  // Delete the reps whose ids are in `ids` and return how many went. Ids with
+  // no rep are ignored; storage is left alone when nothing matches.
+  function removeReps(ids) {
+    const doomed = new Set(ids);
+    const reps = read();
+    const kept = reps.filter((rep) => !doomed.has(rep.id));
+    const removed = reps.length - kept.length;
+    if (removed > 0) write(kept);
+    return removed;
+  }
+
+  // Delete every rep and return how many there were.
+  function clearReps() {
+    const removed = read().length;
+    write([]);
+    return removed;
+  }
+
+  return { addRep, updateRep, listReps, removeReps, clearReps };
 }

@@ -116,6 +116,14 @@ function dayLabel(date, today) {
   return date.getFullYear() === today.getFullYear() ? label : `${label} ${date.getFullYear()}`;
 }
 
+// The reps made on the local calendar day of `today`, by the same day key
+// repsByDay and the streak use, so they are exactly the reps History lists
+// under "today".
+export function todaysReps(reps, today = new Date()) {
+  const key = dayKey(today);
+  return reps.filter((rep) => dayKey(new Date(rep.createdAt)) === key);
+}
+
 // The reps grouped by the local calendar day of their creation, newest day
 // first and newest rep first within a day, as [{ day, label, reps }]. `day`
 // is the same day key the streak counts, so History and the streak always

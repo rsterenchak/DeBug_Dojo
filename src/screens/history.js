@@ -4,9 +4,13 @@
 //
 // historyState works out the days and rows from the items and rep records and
 // never touches the DOM, so tests run it in Node. mountHistory only draws that
-// state. Nothing here writes: a mark is changed on the review it opens.
+// state. A mark is changed on the review a row opens; the only writes here are
+// deletes through the store: today's reps from the "clear" link on today's
+// heading, or every rep from "Clear everything", each after its own inline
+// confirmation. Deleted reps free their items and the streak and level follow,
+// since all of those are worked out from the reps that remain.
 
-import { repsByDay, timeToStart } from '../stats.js';
+import { repsByDay, timeToStart, todaysReps } from '../stats.js';
 
 // Shown in place of the title of a rep whose item has left the content.
 export const MISSING_TITLE = 'Item no longer available';
@@ -18,6 +22,23 @@ export const UNMARKED = 'mark it';
 export const NO_TIME = '-:--';
 
 export const EMPTY_TEXT = 'No reps yet. Finished reps appear here.';
+
+export const CLEAR_TODAY = 'clear';
+export const CLEAR_ALL = 'Clear everything';
+
+// The question asked before deleting today's `count` reps.
+export function clearTodayText(count) {
+  return count === 1
+    ? "Delete today's 1 rep? Its item becomes unseen again."
+    : `Delete today's ${count} reps? Their items become unseen again.`;
+}
+
+// The question asked before deleting all `count` reps.
+export function clearAllText(count) {
+  return count === 1
+    ? 'Delete the 1 rep? Its item becomes unseen again and the streak resets.'
+    : `Delete all ${count} reps? Every item becomes unseen again and the streak resets.`;
+}
 
 // A time to start in seconds as m:ss, e.g. 42 → '0:42', 125.4 → '2:05'.
 export function shortClock(seconds) {
@@ -52,6 +73,7 @@ function rowState(rep, items) {
 export function historyState(items, reps, today = new Date()) {
   return repsByDay(reps, today).map((day) => ({
     heading: dayHeading(day.label, day.reps.length),
+    isToday: day.label === 'today',
     rows: day.reps.map((rep) => rowState(rep, items)),
   }));
 }
@@ -91,26 +113,108 @@ function buildRow(row, show) {
   return node;
 }
 
-// Mount History into `container`, reading the reps through `store`.
+// The inline confirmation under a "clear" link: the question, then Cancel and
+// the deleting button. Nothing is deleted until that button is chosen.
+function buildConfirm(question, deleteText, onCancel, onDelete) {
+  const box = el('div', 'history-confirm');
+  box.setAttribute('role', 'group');
+  const cancel = el('button', 'button-secondary', 'Cancel');
+  cancel.type = 'button';
+  cancel.addEventListener('click', onCancel);
+  const remove = el('button', 'button-secondary history-delete', deleteText);
+  remove.type = 'button';
+  remove.addEventListener('click', onDelete);
+  const actions = el('div', 'history-confirm-actions');
+  actions.append(cancel, remove);
+  box.append(el('p', 'history-confirm-text', question), actions);
+  return { box, cancel };
+}
+
+// Mount History into `container`, reading and deleting the reps through
+// `store`. Returns a cleanup that stops listening for Escape.
 export function mountHistory(container, params, { store, items, show }) {
-  const days = historyState(items, store.listReps());
-  const screen = el('section', 'screen history');
+  // Which confirmation is open: 'today', 'all' or none. Only one at a time.
+  let confirming = null;
 
-  const top = el('div', 'screen-top');
-  top.append(el('span', 'meta', 'debug dojo · history'), link('Home', () => show('home')));
-  screen.append(top);
+  function draw(focus) {
+    const today = new Date();
+    const reps = store.listReps();
+    const days = historyState(items, reps, today);
+    const screen = el('section', 'screen history');
+    let focusTarget = null;
 
-  if (days.length === 0) {
-    screen.append(el('p', 'history-empty', EMPTY_TEXT), link('Back to home', () => show('home'), 'text-link history-home-link'));
-    container.append(screen);
-    return;
+    const top = el('div', 'screen-top');
+    top.append(el('span', 'meta', 'debug dojo · history'), link('Home', () => show('home')));
+    screen.append(top);
+
+    if (days.length === 0) {
+      confirming = null;
+      screen.append(el('p', 'history-empty', EMPTY_TEXT), link('Back to home', () => show('home'), 'text-link history-home-link'));
+      container.replaceChildren(screen);
+      return;
+    }
+
+    for (const day of days) {
+      const block = el('div', 'history-day');
+      const head = el('div', 'history-day-head');
+      head.append(el('h2', 'history-day-heading', day.heading));
+      block.append(head);
+      if (day.isToday) {
+        const clear = link(CLEAR_TODAY, () => open('today'), 'text-link history-clear');
+        head.append(clear);
+        if (focus === 'today-link') focusTarget = clear;
+        if (confirming === 'today') {
+          const ids = todaysReps(reps, today).map((rep) => rep.id);
+          const { box, cancel } = buildConfirm(clearTodayText(ids.length), 'Delete', () => close('today-link'), () => {
+            store.removeReps(ids);
+            confirming = null;
+            draw();
+          });
+          block.append(box);
+          if (focus === 'cancel') focusTarget = cancel;
+        }
+      }
+      for (const row of day.rows) block.append(buildRow(row, show));
+      screen.append(block);
+    }
+
+    const end = el('div', 'history-clear-all');
+    const clearAll = link(CLEAR_ALL, () => open('all'), 'text-link history-clear');
+    end.append(clearAll);
+    if (focus === 'all-link') focusTarget = clearAll;
+    if (confirming === 'all') {
+      const { box, cancel } = buildConfirm(clearAllText(reps.length), 'Delete everything', () => close('all-link'), () => {
+        store.clearReps();
+        confirming = null;
+        draw();
+      });
+      end.append(box);
+      if (focus === 'cancel') focusTarget = cancel;
+    }
+    screen.append(end);
+
+    container.replaceChildren(screen);
+    focusTarget?.focus();
   }
 
-  for (const day of days) {
-    const block = el('div', 'history-day');
-    block.append(el('h2', 'history-day-heading', day.heading));
-    for (const row of day.rows) block.append(buildRow(row, show));
-    screen.append(block);
+  // Open one confirmation, closing the other, and move focus to its Cancel.
+  function open(which) {
+    confirming = which;
+    draw('cancel');
   }
-  container.append(screen);
+
+  // Close whichever confirmation is open without deleting anything, and put
+  // focus back on the link that opened it.
+  function close(focus) {
+    confirming = null;
+    draw(focus);
+  }
+
+  function onKeydown(event) {
+    if (event.key === 'Escape' && confirming) close(confirming === 'today' ? 'today-link' : 'all-link');
+  }
+
+  draw();
+  document.addEventListener('keydown', onKeydown);
+  return () => document.removeEventListener('keydown', onKeydown);
 }

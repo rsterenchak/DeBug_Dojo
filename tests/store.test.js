@@ -131,3 +131,25 @@ test('listReps returns a copy, so changing it does not change storage', () => {
   store.listReps()[0].mark = 'matched';
   assert.equal(store.listReps()[0].mark, null);
 });
+
+test('removeReps deletes only the given ids and returns how many went', () => {
+  const storage = memoryStorage();
+  const store = fixedStore(storage);
+  store.addRep({ kind: 'coding' });
+  store.addRep({ kind: 'coding' });
+  store.addRep({ kind: 'repo' });
+  assert.equal(store.removeReps(['rep-1', 'rep-3', 'missing']), 2);
+  assert.deepEqual(createStore(storage).listReps().map((rep) => rep.id), ['rep-2']);
+  assert.equal(store.removeReps(['missing']), 0);
+  assert.equal(store.listReps().length, 1);
+});
+
+test('clearReps deletes every rep and returns how many there were', () => {
+  const storage = memoryStorage();
+  const store = fixedStore(storage);
+  store.addRep({ kind: 'coding' });
+  store.addRep({ kind: 'repo' });
+  assert.equal(store.clearReps(), 2);
+  assert.deepEqual(createStore(storage).listReps(), []);
+  assert.equal(store.clearReps(), 0);
+});
