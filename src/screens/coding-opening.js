@@ -1,6 +1,5 @@
 // The coding opening: a statement, then three steps in a fixed order, each
-// committed with its own time, ending in a saved rep. Layout follows
-// docs/mockups/coding-opening.html.
+// committed with its own time, ending in a saved rep.
 //
 // The rules of a rep (step order, what each commit records, the saved record)
 // live in createSession, which never touches the DOM, so tests run it in Node.

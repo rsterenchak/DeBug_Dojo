@@ -86,7 +86,7 @@ The in-app Claude assistant's chat (Sonnet) gets context through three distinct 
 - `src/style.css` — all styling. The palette is a set of CSS variables at the top.
 - `tests/` — one test file per module, plus `tests/site.test.js`, which checks that every file `index.html` references exists and is referenced by a relative path.
 - `project.md` — the brief: goals, screens, look, constraints, out of scope.
-- `docs/mockups/` — the chosen layouts for the coding opening and the repo opening.
+- `docs/mockups/` — mockups for screens that are not built yet. A mockup is removed once its screen ships, so the folder is empty when nothing is waiting to be built.
 
 ---
 

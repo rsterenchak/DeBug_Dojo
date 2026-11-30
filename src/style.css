@@ -9,7 +9,7 @@
   --text-secondary: #8DA2B3;
   --accent: #5DCAA5;
   --on-accent: #04342C;
-  /* Failing test lines in canned test output, as drawn in the repo mockup. */
+  /* Failing test lines in canned test output. */
   --fail: #F09595;
 
   /* Sans for statements and prompts; mono for labels, the timer and stats. */
@@ -47,8 +47,7 @@ body {
   color: var(--text-secondary);
 }
 
-/* A screen fills the column's height so its actions sit at the bottom, as
-   in the mockups. */
+/* A screen fills the column's height so its actions sit at the bottom. */
 .screen {
   display: flex;
   flex-direction: column;
