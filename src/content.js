@@ -33,9 +33,14 @@
 //       tree:  '…', app: '…',
 //     },
 //     key: {
-//       firstSource: 'tests',                   one of REPO_SOURCES
-//       leadsTo:     'src/middleware/…',        the file it leads to
-//       compare:     '…',                       what to compare against the
+//       firstSource:  'tests',                  one of REPO_SOURCES; the tests
+//                                               are keyed first at every level
+//       secondSource: 'app',                    optional: when the tests show
+//                                               only a symptom, the source to
+//                                               open next; another of
+//                                               REPO_SOURCES
+//       leadsTo:      'src/middleware/…',       the file it leads to
+//       compare:      '…',                      what to compare against the
 //                                               contract
 //     }
 //   }
@@ -83,12 +88,19 @@ function repoTextProblems(item) {
   return problems;
 }
 
-// What a repo key needs: the efficient first source, the file it leads to,
-// and what to compare against the contract.
+// What a repo key needs: the efficient first source, the second source when
+// there is one, the file it leads to, and what to compare against the contract.
 function repoKeyProblems(key) {
   const problems = [];
   if (!REPO_SOURCES.includes(key.firstSource)) {
     problems.push(`key.firstSource ${key.firstSource} is not one of ${REPO_SOURCES.join(', ')}`);
+  }
+  if (key.secondSource !== undefined) {
+    if (!REPO_SOURCES.includes(key.secondSource)) {
+      problems.push(`key.secondSource ${key.secondSource} is not one of ${REPO_SOURCES.join(', ')}`);
+    } else if (key.secondSource === key.firstSource) {
+      problems.push('key.secondSource is the same as key.firstSource');
+    }
   }
   if (!isText(key.leadsTo)) problems.push('key.leadsTo is missing');
   if (!isText(key.compare)) problems.push('key.compare is missing');

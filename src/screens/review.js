@@ -31,6 +31,9 @@ export const SOURCE_LABELS = {
 // rendering fault.
 export const BLANK = 'Left blank.';
 
+// Shown as my second source when only one source was opened.
+export const NO_SECOND_SOURCE = 'None opened.';
+
 function answerText(value) {
   return typeof value === 'string' && value.trim() !== '' ? value : BLANK;
 }
@@ -80,12 +83,22 @@ function repoRows(rep, item) {
     : ['No source opened.'];
   if (later.length > 0) mineSources.push(`Then: ${later.map(sourceLabel).join(', ')}`);
 
-  return [
+  const rows = [
     {
       label: 'First source',
       mine: mineSources,
       key: [sourceLabel(key.firstSource)],
     },
+  ];
+  // Only an item whose tests show just a symptom keys a second source.
+  if (key.secondSource) {
+    rows.push({
+      label: 'Second source',
+      mine: [later.length > 0 ? sourceLabel(later[0]) : NO_SECOND_SOURCE],
+      key: [sourceLabel(key.secondSource)],
+    });
+  }
+  rows.push(
     {
       label: "What's broken",
       mine: [answerText(answers.broken)],
@@ -96,14 +109,16 @@ function repoRows(rep, item) {
       mine: [answerText(answers.next)],
       key: [`Compare against the contract: ${key.compare}`],
     },
-  ];
+  );
+  return rows;
 }
 
 // The comparison for one rep, as rows of { label, mine, key }, where `mine`
 // and `key` are lists of lines. A repo key is expected to carry
-// `firstSource` (one of the SOURCE_LABELS keys), `leadsTo` (the file the
-// first source leads to) and `compare` (what to compare against the
-// contract); a repo rep's answers are saved under `broken` and `next`.
+// `firstSource` (one of the SOURCE_LABELS keys), optionally `secondSource`
+// (another of them), `leadsTo` (the file the sources lead to) and `compare`
+// (what to compare against the contract); a repo rep's answers are saved
+// under `broken` and `next`.
 export function compareRows(rep, item) {
   return rep.kind === 'repo' ? repoRows(rep, item) : codingRows(rep, item);
 }

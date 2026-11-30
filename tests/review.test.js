@@ -4,7 +4,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { compareRows, openedSources, startTime, mountReview, BLANK, MARK_LABELS } from '../src/screens/review.js';
+import { compareRows, openedSources, startTime, mountReview, BLANK, MARK_LABELS, NO_SECOND_SOURCE } from '../src/screens/review.js';
 import { createSession } from '../src/screens/coding-opening.js';
 import { createStore, MARKS } from '../src/store.js';
 import { currentLevel } from '../src/stats.js';
@@ -107,6 +107,35 @@ test('a repo rep shows my first source and later order beside the key', () => {
   assert.deepEqual(rows[1].key, ['It leads to src/middleware/requireOwner.js']);
   assert.deepEqual(rows[2].mine, ['The ownership middleware, against the contract.']);
   assert.deepEqual(rows[2].key, ['Compare against the contract: DELETE /bookings/:id returns 204 for the booking owner.']);
+});
+
+test('a repo rep for an item without a second source has no "Second source" row', () => {
+  const rep = { kind: 'repo', events: [{ type: 'source', source: 'tests', at: 1 }, { type: 'source', source: 'app', at: 2 }], answers: {} };
+  assert.ok(!compareRows(rep, repoItem).some((row) => row.label === 'Second source'));
+});
+
+test('a level 3 repo rep shows my first and second source beside the key', () => {
+  const levelThree = { ...repoItem, level: 3, key: { ...repoItem.key, secondSource: 'app' } };
+  const rep = {
+    kind: 'repo',
+    level: 3,
+    events: [
+      { type: 'shown', at: 0 },
+      { type: 'source', source: 'tests', at: 1_000 },
+      { type: 'source', source: 'contract', at: 2_000 },
+      { type: 'source', source: 'app', at: 3_000 },
+    ],
+    answers: {},
+  };
+  const rows = compareRows(rep, levelThree);
+  assert.deepEqual(rows.map((row) => row.label), ['First source', 'Second source', "What's broken", 'Where to look next']);
+  assert.deepEqual(rows[0].mine, ['Opened first: Run the tests', 'Then: API contract, Run the app']);
+  assert.deepEqual(rows[0].key, ['Run the tests']);
+  assert.deepEqual(rows[1], { label: 'Second source', mine: ['API contract'], key: ['Run the app'] });
+
+  const onlyOne = { ...rep, events: rep.events.slice(0, 2) };
+  assert.deepEqual(compareRows(onlyOne, levelThree)[1].mine, [NO_SECOND_SOURCE]);
+  assert.equal(NO_SECOND_SOURCE, 'None opened.');
 });
 
 test('a repo rep with no source opened says so', () => {

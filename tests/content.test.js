@@ -103,6 +103,18 @@ test('every repo item has a report, all four sources and a full key', () => {
   }
 });
 
+test('every repo item keys the tests first, and every level 3 item keys a second source', () => {
+  for (const entry of shippedRepo) {
+    assert.equal(entry.key.firstSource, 'tests', `${entry.id}: firstSource`);
+    if (entry.level === 3) {
+      assert.ok(REPO_SOURCES.includes(entry.key.secondSource), `${entry.id}: no secondSource`);
+    }
+    if (entry.key.secondSource !== undefined) {
+      assert.notEqual(entry.key.secondSource, entry.key.firstSource, `${entry.id}: secondSource repeats firstSource`);
+    }
+  }
+});
+
 test('every repo key leads to a file that is in its file tree', () => {
   for (const entry of shippedRepo) {
     const files = entry.sources.tree.split('\n').map((line) => line.trim());
@@ -141,6 +153,11 @@ test('checkItem names what is wrong with a malformed repo item', () => {
   assert.ok(problems.includes('key.leadsTo is missing'));
   assert.ok(!problems.some((p) => p.startsWith('statement')), 'a repo item needs no statement');
   assert.ok(checkItem({ ...repoItem('r-y'), sources: undefined }).includes('sources.tests is missing'));
+
+  const second = (secondSource) => checkItem({ ...repoItem('r-z'), key: { ...repoItem('r-z').key, secondSource } });
+  assert.deepEqual(second('app'), []);
+  assert.ok(second('logs').some((p) => p.startsWith('key.secondSource logs is not one of')));
+  assert.ok(second('tests').includes('key.secondSource is the same as key.firstSource'));
 });
 
 test('checkItem names what is wrong with a malformed item', () => {

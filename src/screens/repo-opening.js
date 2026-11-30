@@ -1,12 +1,15 @@
 // The repo opening: a bug report, then three steps in a fixed order. Step 1
 // offers four closed sources and records the first one opened, with its time,
-// as the scored answer; step 2 asks what is broken and step 3 where to look
-// next. Layout follows docs/mockups/repo-opening.html.
+// as the scored answer; the tests are the keyed first source at every level.
+// When an item's tests show only a symptom its key also names a second
+// source, and step 1 is left only once a second source has been opened.
+// Step 2 asks what is broken and step 3 where to look next. Layout follows
+// docs/mockups/repo-opening.html.
 //
-// The rules of a rep (the first source, the order of the rest, each commit
-// timed, the saved record) live in createRepoSession, which never touches the
-// DOM, so tests run it in Node. mountRepoOpening only draws the current state
-// and forwards clicks.
+// The rules of a rep (the first and second sources, the order of the rest,
+// each commit timed, the saved record) live in createRepoSession, which never
+// touches the DOM, so tests run it in Node. mountRepoOpening only draws the
+// current state and forwards clicks.
 
 import { REPO_SOURCES } from '../content.js';
 import { SOURCE_LABELS } from './review.js';
@@ -38,6 +41,9 @@ export const REPO_STEPS = [
   },
 ];
 
+// Step 1's question once the first source is open.
+export const NEXT_SOURCE_TITLE = 'What do you open next?';
+
 const CLOCK_TICK_MS = 250;
 
 // One repo rep in progress. `now` can be replaced so tests get predictable
@@ -49,6 +55,9 @@ export function createRepoSession({ item, level, now = () => Date.now() }) {
     REPO_STEPS.filter((step) => step.answer).map((step) => [step.answer, '']),
   );
   const opened = [];
+  // An item whose key names a second source needs two sources opened before
+  // step 1 commits; any other item needs one.
+  const sourcesNeeded = item.key?.secondSource ? 2 : 1;
   let index = 0;
 
   function sourceEvent(source) {
@@ -81,14 +90,20 @@ export function createRepoSession({ item, level, now = () => Date.now() }) {
       return opened.length === 0 ? null : sourceEvent(opened[0]).at - shownAt;
     },
 
+    // The second source opened, or null before there is one.
+    get secondSource() {
+      return opened[1] ?? null;
+    },
+
     // Every source opened so far, in the order each was first opened.
     get opened() {
       return [...opened];
     },
 
-    // Step 1 is committed only once a source has been opened.
+    // Step 1 is committed only once a source has been opened, or two when
+    // the item's key names a second source.
     get canAdvance() {
-      return index > 0 || opened.length > 0;
+      return index > 0 || opened.length >= sourcesNeeded;
     },
 
     // Record that `source` was opened. Only its first opening is recorded:
@@ -113,7 +128,7 @@ export function createRepoSession({ item, level, now = () => Date.now() }) {
     // Commit the step on screen and move to the next one. Committing a step
     // again after going back records it again, so the last commit wins.
     next() {
-      if (index === REPO_STEPS.length - 1 || opened.length === 0) return;
+      if (index === REPO_STEPS.length - 1 || (index === 0 && opened.length < sourcesNeeded)) return;
       events.push({ type: 'step', step: index + 1, at: now() });
       index += 1;
     },
@@ -286,9 +301,8 @@ export function mountRepoOpening(container, { item, level }, { store, show, now 
     segments.forEach((segment, i) => segment.classList.toggle('on', i <= index));
     stepCount.textContent = `step ${index + 1} of ${REPO_STEPS.length}`;
 
-    // As drawn, step 1 drops its question once the first source is open.
-    title.textContent = step.title;
-    title.hidden = choosing && firstSource !== null;
+    // Once the first source is open, step 1 asks what to open next.
+    title.textContent = choosing && firstSource !== null ? NEXT_SOURCE_TITLE : step.title;
     hint.textContent = step.hint;
     hint.hidden = !step.hint;
 
