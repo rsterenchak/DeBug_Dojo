@@ -112,7 +112,7 @@
   - Verify: 1300x900, 390x844 → / ; click "Start coding rep"
   <!-- id: fc11a180-e120-4097-b36a-d06c71f725eb -->
 
-- [ ] **[MEDIUM]** Show the statement on the review screen with the tell-tale words highlighted
+- [x] **[MEDIUM]** Show the statement on the review screen with the tell-tale words highlighted — Completed: 2026-11-30
   - Type: feature
   - Description: The review sets my start beside the answer key but does not show the text both came from, so the tell-tale words are listed without the sentence they sit in. Add the statement to the review using the same two-pane layout as the opening screens: at 900px and wider the statement is in the left pane in full and the comparisons are in the right pane; below 900px the statement is a folded box at the top with "Show all", as on the coding opening. In a coding review, every tell-tale phrase from the key is highlighted inside the statement. At 1300x900 the render must show the statement on the left with highlighted phrases and the three comparisons on the right with my start above the key in each; at 390x844 it must show the folded statement at the top and the comparisons below it.
   - Behavior:

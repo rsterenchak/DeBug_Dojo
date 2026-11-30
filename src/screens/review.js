@@ -1,5 +1,7 @@
-// The review: my start beside the item's answer key, the time I took to
-// commit to it, and a self-mark of matched, partly or missed.
+// The review: the statement or bug report the start came from, my start
+// beside the item's answer key, the time I took to commit to it, and a
+// self-mark of matched, partly or missed. Laid out in the same two panes as
+// the openings: the text on the left from 900px, folded at the top below it.
 //
 // compareRows turns a saved rep and its item into labelled pairs of text and
 // never touches the DOM, so tests run it in Node. mountReview only draws those
@@ -8,7 +10,8 @@
 
 import { MARKS } from '../store.js';
 import { timeToStart } from '../stats.js';
-import { formatClock } from './coding-opening.js';
+import { formatClock, buildStatement, buildFullStatement } from './coding-opening.js';
+import { buildReport } from './repo-opening.js';
 
 const MS_PER_SECOND = 1000;
 
@@ -161,7 +164,24 @@ export function mountReview(container, { repId, item }, { store, show }) {
     return;
   }
 
-  const screen = el('section', 'screen review');
+  // The text the start came from, full in the reading pane and folded under
+  // the header in the phone column. A coding statement has the key's
+  // tell-tale words highlighted; repo keys have none.
+  const screen = el('section', 'screen panes review');
+  const readPane = el('div', 'pane pane-read');
+  const workPane = el('div', 'pane pane-work');
+  let full;
+  let folded;
+  if (rep.kind === 'repo') {
+    full = buildReport(item, true);
+    folded = buildReport(item, false);
+  } else {
+    const tells = item.key?.tells ?? [];
+    full = buildFullStatement(item.statement ?? '', tells);
+    folded = buildStatement(item.statement ?? '', tells);
+  }
+  folded.classList.add('narrow-only');
+  readPane.append(full);
 
   const top = el('div', 'screen-top');
   top.append(el('span', 'meta', `${rep.kind} · level ${rep.level} · review`));
@@ -201,6 +221,7 @@ export function mountReview(container, { repId, item }, { store, show }) {
     marks.append(button);
   }
 
-  screen.append(top, timeBlock, title, rows, question, marks);
+  workPane.append(top, folded, timeBlock, title, rows, question, marks);
+  screen.append(readPane, workPane);
   container.append(screen);
 }

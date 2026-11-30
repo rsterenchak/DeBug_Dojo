@@ -217,7 +217,7 @@ function el(tag, className, text) {
 
 // The bug report: its title, then the body folded until "Show all". On a wide
 // window the folded box is hidden and `full` sits in the reading pane.
-function buildReport(item, full) {
+export function buildReport(item, full) {
   const box = el('div', full ? 'statement report statement-full' : 'statement report');
   box.append(el('strong', 'report-title', item.title));
   const body = el('span', 'statement-text');

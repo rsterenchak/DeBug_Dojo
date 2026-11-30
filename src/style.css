@@ -91,6 +91,15 @@ body {
   white-space: pre-line;
 }
 
+/* A tell-tale phrase in the statement on the review: an accent tint behind
+   the normal text colour. */
+.statement mark {
+  padding: 0 2px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+  color: var(--text);
+}
+
 .statement-toggle {
   padding: 0;
   background: none;
@@ -230,8 +239,8 @@ body {
   flex: none;
 }
 
-/* Review: my start beside the answer key, one row per step. The two sides
-   stack at phone width and sit side by side from 900px (below). */
+/* Review: my start above the answer key, one row per step, at every width,
+   so both stay readable in the work pane's narrower column. */
 .review-time {
   display: flex;
   align-items: baseline;
@@ -524,15 +533,6 @@ body {
   .narrow-only,
   .panes .grow {
     display: none;
-  }
-
-  .compare-row {
-    grid-template-columns: 1fr 1fr;
-    column-gap: 16px;
-  }
-
-  .compare-label {
-    grid-column: 1 / -1;
   }
 
   .review,

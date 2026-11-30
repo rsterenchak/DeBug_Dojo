@@ -60,6 +60,53 @@ export function foldText(text, limit = FOLD_AT) {
   return { text: `${head}…`, folded: true };
 }
 
+// Escape `text` so a RegExp matches it literally.
+function literal(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// `text` split into pieces of { text, mark }, where `mark` is true for a piece
+// that is one of `phrases`, matched without regard to case. Phrases that
+// overlap or touch are joined into one marked piece, so no character is marked
+// twice, and joining every piece's text gives back `text` exactly.
+export function highlightPieces(text, phrases = []) {
+  const spans = [];
+  for (const phrase of phrases) {
+    if (typeof phrase !== 'string' || phrase.trim() === '') continue;
+    for (const match of text.matchAll(new RegExp(literal(phrase), 'gi'))) {
+      spans.push([match.index, match.index + match[0].length]);
+    }
+  }
+  spans.sort((a, b) => a[0] - b[0]);
+
+  const pieces = [];
+  let at = 0;
+  for (const [start, end] of spans) {
+    if (end <= at) continue;
+    const from = Math.max(start, at);
+    if (from > at) pieces.push({ text: text.slice(at, from), mark: false });
+    const last = pieces[pieces.length - 1];
+    if (last && last.mark && from === at) last.text += text.slice(from, end);
+    else pieces.push({ text: text.slice(from, end), mark: true });
+    at = end;
+  }
+  if (at < text.length) pieces.push({ text: text.slice(at), mark: false });
+  return pieces;
+}
+
+// The first `length` characters of `pieces`, cutting the piece that crosses
+// the limit, so a folded statement keeps the highlights it still shows.
+export function clipPieces(pieces, length) {
+  const clipped = [];
+  let left = length;
+  for (const piece of pieces) {
+    if (left <= 0) break;
+    clipped.push({ text: piece.text.slice(0, left), mark: piece.mark });
+    left -= piece.text.length;
+  }
+  return clipped;
+}
+
 // Whether `text` counts as an answer: anything but nothing or only whitespace.
 export function hasAnswer(text) {
   return typeof text === 'string' && text.trim() !== '';
@@ -182,23 +229,37 @@ function el(tag, className, text) {
   return node;
 }
 
-// The folded statement with its "Show all" / "Show less" toggle.
-function buildStatement(statement) {
+// Fill `body` with `pieces`: plain pieces as text nodes, highlighted pieces
+// as <mark> elements, never through innerHTML. Clearing textContent first
+// removes whatever the last render drew.
+export function renderPieces(body, pieces) {
+  body.textContent = '';
+  body.append(...pieces.map((piece) => (piece.mark ? el('mark', 'tell', piece.text) : piece.text)));
+}
+
+// The folded statement with its "Show all" / "Show less" toggle. Each of
+// `phrases` is highlighted wherever it appears in the part that is shown.
+export function buildStatement(statement, phrases = []) {
   const box = el('div', 'statement');
   const body = el('span', 'statement-text');
   box.append(body);
 
+  const pieces = highlightPieces(statement, phrases);
   const short = foldText(statement);
   if (!short.folded) {
-    body.textContent = statement;
+    renderPieces(body, pieces);
     return box;
   }
+
+  // The folded text is a prefix of the statement followed by an ellipsis.
+  const head = clipPieces(pieces, short.text.length - 1);
+  head.push({ text: '…', mark: false });
 
   const toggle = el('button', 'statement-toggle');
   toggle.type = 'button';
   let open = false;
   function render() {
-    body.textContent = open ? statement : short.text;
+    renderPieces(body, open ? pieces : head);
     toggle.textContent = open ? 'Show less' : 'Show all';
     toggle.setAttribute('aria-expanded', String(open));
   }
@@ -211,10 +272,13 @@ function buildStatement(statement) {
   return box;
 }
 
-// The whole statement, never folded. The stylesheet shows it only on a wide
-// window, in the reading pane, where the folded box and its toggle are hidden.
-function buildFullStatement(statement) {
-  return el('div', 'statement statement-full', statement);
+// The whole statement, never folded, with `phrases` highlighted. The
+// stylesheet shows it only on a wide window, in the reading pane, where the
+// folded box and its toggle are hidden.
+export function buildFullStatement(statement, phrases = []) {
+  const box = el('div', 'statement statement-full');
+  renderPieces(box, highlightPieces(statement, phrases));
+  return box;
 }
 
 // Mount the coding opening for `item` at `level` into `container`. When the
