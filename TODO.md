@@ -187,7 +187,7 @@
   - Verify: 1300x900, 390x844 → / ; click "Start coding rep" ; click "I'm stuck on this step" ; click "I'm stuck on this step" ; click "I'm stuck on this step" ; click "Missed" ; click "History"
   <!-- id: c53a540c-3dd7-4a3b-95d6-e24803b9bc52 -->
 
-- [ ] **[MEDIUM]** Give home and History a wider desktop column, label the latest time, and line up the two panes
+- [x] **[MEDIUM]** Give home and History a wider desktop column, label the latest time, and line up the two panes — Completed: 2026-11-30
   - Type: feature
   - Description: On a wide window home and History still sit in the 430px phone column, the time-to-start number on home does not say it is the latest rep, and on the two-pane screens the statement box starts slightly higher than the header line beside it. From 900px wide, give home and History one centred column about 720px wide; on home, show three stats in a row and put the two start buttons side by side. At 1300x900 home must show streak, level and latest start in one row, the trend below them across the column, and the two start buttons side by side; History must use the same column; and on the coding opening the top edge of the statement box must sit level with the "coding · level 1" line. At 390x844 home must look as it does today apart from the trend label, which must begin with "latest".
   - Behavior:
