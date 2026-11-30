@@ -20,3 +20,23 @@
   - Implementation notes: There is no time limit — the clock only measures. Works at 390px wide and centres the same column on desktop. Use the palette variables already in `src/style.css`, monospace for the meta line, step label and timer. Build DOM with `textContent`, never `innerHTML`. Depends on the rep store and the coding item queue.
   - File: `src/screens/coding-opening.js`, `src/main.js`, `src/style.css`
   <!-- id: 23f5ac12-66dd-42c6-aff0-e7e0c48bef11 -->
+
+- [ ] **[MEDIUM]** Lay out the coding opening in two panes on desktop
+  - Type: feature
+  - Description: On a wide window the coding opening keeps the 430px phone column, so most of the window is empty and the primary button sits at the bottom of the viewport, far from the field. From 900px wide, lay the screen out in two panes: the statement on the left, shown in full with no fold and no toggle, and on the right the header (meta and timer), the step bars, the step count, title, hint and field, with the actions directly under the field. Below 900px nothing changes. At 1300x900 and 1000x700 the render must show two panes side by side, the whole statement on the left with no "Show all", and the button immediately below the field with no large gap; at 390x844 it must be the same single column as today, with the folded statement and "Show all".
+  - Acceptance criteria:
+    - At 900px and wider, `#app` widens (about 1100px maximum) and the screen is two columns of roughly equal width with a gap between them. The left pane holds the full statement, top-aligned. The right pane holds everything else, in today's order.
+    - On desktop the actions row sits immediately under the field; the `.grow` spacer and the `min-height` on `.screen` must not push it to the bottom of the window.
+    - The statement's line breaks are kept in the left pane. Items c-204, c-301 and c-306 carry a grid or a table in their statement, and each row must stay on its own line.
+    - Below 900px the screen is unchanged: folded statement with its toggle, actions at the bottom of the column.
+    - The switch between the two layouts is CSS only, by media query. No resize listener and no reading of the window width in JavaScript.
+    - Step order, Back keeping the typed text, the running timer and the saved rep record are untouched; `createSession` and its tests do not change.
+    - Notice screens (`mountNotice` in `src/main.js`) stay a single centred column at every width.
+  - Implementation notes:
+    - Folding is done in JavaScript (`foldText` and `FOLD_AT` in `src/screens/coding-opening.js`), so CSS cannot unfold the existing box. Render the full statement as its own element that the stylesheet shows only at 900px and wider, and hide the folded box with its toggle there.
+    - Put the two-pane rules on reusable classes rather than on `.coding-opening`, because the review screen and the repo opening will use the same layout.
+    - Update the "Phone width first" line under "Conventions for this repo" in `CLAUDE.md`: on desktop the opening screens use two panes, reading on the left and work on the right, instead of a centred phone column.
+  - Out of scope: any change to the phone layout, the steps, the copy, or the saved record; a light and dark switch.
+  - File: `src/screens/coding-opening.js`, `src/style.css`, `tests/coding-opening.test.js`, `CLAUDE.md`
+  - Verify: 1300x900, 1000x700, 390x844 → /
+  <!-- id: e0f9b38d-9df4-40f1-ac4a-27da5737fb32 -->
