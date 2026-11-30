@@ -86,3 +86,28 @@
   - File: `src/data/repo-batch-1.json`, `src/content.js`, `src/screens/repo-opening.js`, `src/screens/review.js`, `tests/content.test.js`, `tests/repo-opening.test.js`, `tests/review.test.js`, `CLAUDE.md`, `project.md`
   - Verify: 1300x900, 390x844 → / ; click "Start repo rep" ; click "Run the tests"
   <!-- id: 5b185978-d719-4def-b287-e4c519bede33 -->
+
+- [ ] **[MEDIUM]** Require an answer to move on from a typed step, with a deliberate "I'm stuck" link
+  - Type: feature
+  - Description: Every typed step can be passed with an empty box: pressing Next three times in the coding opening saves a rep with no answers, spends the item for good, and puts a few-second start into the time-to-start trend. Make moving on require an answer, and make skipping a deliberate choice. On each typed step the Next button is disabled while the field is empty, and a quiet text link under the actions, "I'm stuck on this step", records the step as stuck and moves on. At 390x844 and 1300x900 the first step of a new coding rep must show the primary button in its disabled style and the link beneath it in the accent colour, with nothing else moved.
+  - Behavior:
+    1. A field counts as empty when it holds no text or only whitespace. While it is empty the primary button is disabled; typing a character enables it, and clearing the field disables it again.
+    2. The link reads "I'm stuck on this step". It is a real button styled as a text link, like `.statement-toggle`, centred under the actions row, and it is shown on every typed step whether or not the field has text.
+    3. Choosing the link commits the step exactly as Next does (same step event, same move to the next step or to the review on the last step), saves an empty answer for that step, and records the step as stuck.
+    4. Stuck is saved on the rep as a list of the answer names that were skipped, for example `stuck: ['example']`, beside `answers`. Committing the same step later with text, after going back, removes it from the list, so the last commit wins as it does for the times.
+    5. On the review, a step recorded as stuck shows "Stuck on this step." where the answer would be. "Left blank." stays for old reps that have an empty answer and no stuck record.
+    6. The clock keeps running, the rep is saved and still uses up its item, and the mark is still chosen by hand on the review. Nothing is marked automatically.
+  - Acceptance criteria:
+    - Applies to all three steps of the coding opening and to steps 2 and 3 of the repo opening. Step 1 of the repo opening is answered by opening sources and keeps its own rule, including the second source required on level 3 items.
+    - The rule lives in the sessions (`createSession`, `createRepoSession`), not in the click handlers: each exposes whether the current step can be committed and a way to commit it as stuck, so the tests cover it in Node without a DOM.
+    - Going Back to a step that was skipped shows an empty field with Next disabled and the link available.
+    - Reps saved before this change still open on the review without error.
+    - `timeToStart` and the level rule in `src/stats.js` are unchanged: a rep with stuck steps has a time like any other.
+    - The link is reachable by keyboard and has the same focus style as the other buttons.
+  - Implementation notes:
+    - `tests/store.test.js` documents the rep record; add the optional `stuck` list to the record comment in `src/store.js` and make sure `addRep` keeps it.
+    - The review's `answerText` in `src/screens/review.js` needs the rep's stuck list to choose between the two messages.
+  - Out of scope: any automatic mark for a rep with stuck steps; a confirmation dialog; changes to the home screen or the trend; the "what's broken" key for repo items.
+  - File: `src/screens/coding-opening.js`, `src/screens/repo-opening.js`, `src/screens/review.js`, `src/store.js`, `src/style.css`, `tests/coding-opening.test.js`, `tests/repo-opening.test.js`, `tests/review.test.js`, `tests/store.test.js`
+  - Verify: 1300x900, 390x844 → / ; click "Start coding rep"
+  <!-- id: fc11a180-e120-4097-b36a-d06c71f725eb -->
