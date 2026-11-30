@@ -4,7 +4,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { compareRows, openedSources, startTime, mountReview, BLANK, MARK_LABELS, NO_SECOND_SOURCE } from '../src/screens/review.js';
+import { compareRows, openedSources, startTime, mountReview, BLANK, STUCK, MARK_LABELS, NO_SECOND_SOURCE } from '../src/screens/review.js';
 import { createSession } from '../src/screens/coding-opening.js';
 import { createStore, MARKS } from '../src/store.js';
 import { currentLevel } from '../src/stats.js';
@@ -48,7 +48,8 @@ function manualClock(start = 10_000) {
   return { now: () => t, advance: (ms) => { t += ms; } };
 }
 
-// A finished coding rep with all three steps typed, 125.4 seconds to start.
+// A finished coding rep with the first two steps typed and the pattern
+// committed as stuck, 125.4 seconds to start.
 function finishedCodingRep() {
   const clock = manualClock();
   const session = createSession({ item: codingItem, level: 1, now: clock.now });
@@ -58,9 +59,8 @@ function finishedCodingRep() {
   session.setAnswer('[2, 2, 5] gives 2');
   clock.advance(40_000);
   session.next();
-  session.setAnswer('');
   clock.advance(45_400);
-  return session.finish();
+  return session.stuck();
 }
 
 test('a coding rep sets each of my three answers beside the key', () => {
@@ -79,9 +79,28 @@ test('a coding rep sets each of my three answers beside the key', () => {
   ]);
 });
 
-test('an answer left blank is said to be blank rather than shown empty', () => {
-  const rows = compareRows(finishedCodingRep(), codingItem);
-  assert.deepEqual(rows[2].mine, [BLANK]);
+test('a step committed as stuck says so where the answer would be', () => {
+  const rep = finishedCodingRep();
+  assert.deepEqual(rep.stuck, ['pattern']);
+  const rows = compareRows(rep, codingItem);
+  assert.deepEqual(rows[2].mine, [STUCK]);
+  assert.deepEqual(rows[2].mine, ['Stuck on this step.']);
+  assert.deepEqual(rows[1].mine, ['[2, 2, 5] gives 2']);
+});
+
+test('an old rep with an answer left blank and no stuck list still says blank', () => {
+  const { stuck, ...old } = finishedCodingRep();
+  assert.deepEqual(stuck, ['pattern']);
+  const rows = compareRows({ ...old, answers: { ...old.answers, example: '  ' } }, codingItem);
+  assert.deepEqual(rows[1].mine, [BLANK]);
+  assert.deepEqual(rows[2].mine, ['Left blank.']);
+});
+
+test('a repo step committed as stuck says so, and the other stays blank', () => {
+  const rep = { kind: 'repo', events: [], answers: { broken: '', next: '' }, stuck: ['next'] };
+  const rows = compareRows(rep, repoItem);
+  assert.deepEqual(rows[1].mine, [BLANK]);
+  assert.deepEqual(rows[2].mine, [STUCK]);
 });
 
 test('a repo rep shows my first source and later order beside the key', () => {

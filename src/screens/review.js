@@ -28,14 +28,21 @@ export const SOURCE_LABELS = {
 };
 
 // Shown in place of an answer left blank, so an empty box never reads as a
-// rendering fault.
+// rendering fault. Only reps saved before a step needed an answer have one.
 export const BLANK = 'Left blank.';
+
+// Shown in place of the answer to a step committed with "I'm stuck".
+export const STUCK = 'Stuck on this step.';
 
 // Shown as my second source when only one source was opened.
 export const NO_SECOND_SOURCE = 'None opened.';
 
-function answerText(value) {
-  return typeof value === 'string' && value.trim() !== '' ? value : BLANK;
+// My answer saved under `name`, or what stood in its place. Reps saved
+// before stuck steps were recorded have no `stuck` list.
+function answerText(rep, name) {
+  const value = (rep.answers ?? {})[name];
+  if (typeof value === 'string' && value.trim() !== '') return value;
+  return Array.isArray(rep.stuck) && rep.stuck.includes(name) ? STUCK : BLANK;
 }
 
 function sourceLabel(source) {
@@ -53,29 +60,27 @@ export function openedSources(rep) {
 }
 
 function codingRows(rep, item) {
-  const answers = rep.answers ?? {};
   const key = item.key;
   return [
     {
       label: 'The ask',
-      mine: [answerText(answers.ask)],
+      mine: [answerText(rep, 'ask')],
       key: [key.ask],
     },
     {
       label: 'Worked example',
-      mine: [answerText(answers.example)],
+      mine: [answerText(rep, 'example')],
       key: [`Input: ${key.example.input}`, `Result: ${key.example.result}`],
     },
     {
       label: 'Pattern',
-      mine: [answerText(answers.pattern)],
+      mine: [answerText(rep, 'pattern')],
       key: [key.pattern, `Tell-tale words: ${key.tells.join(' · ')}`],
     },
   ];
 }
 
 function repoRows(rep, item) {
-  const answers = rep.answers ?? {};
   const key = item.key;
   const [first, ...later] = openedSources(rep);
   const mineSources = first
@@ -101,12 +106,12 @@ function repoRows(rep, item) {
   rows.push(
     {
       label: "What's broken",
-      mine: [answerText(answers.broken)],
+      mine: [answerText(rep, 'broken')],
       key: [`It leads to ${key.leadsTo}`],
     },
     {
       label: 'Where to look next',
-      mine: [answerText(answers.next)],
+      mine: [answerText(rep, 'next')],
       key: [`Compare against the contract: ${key.compare}`],
     },
   );
