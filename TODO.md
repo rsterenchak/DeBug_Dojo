@@ -163,7 +163,7 @@
   - Verify: 1300x900, 390x844 → / ; click "Start repo rep" ; click "Run the tests" ; click "Next: what's broken" ; click "I'm stuck on this step" ; click "I'm stuck on this step"
   <!-- id: 5bce0f69-9d46-48ff-9397-f33b7c45e445 -->
 
-- [ ] **[MEDIUM]** Add a History screen that lists past reps by day and reopens their reviews
+- [x] **[MEDIUM]** Add a History screen that lists past reps by day and reopens their reviews — Completed: 2026-11-30
   - Type: feature
   - Description: The review opens only at the end of a rep and choosing a mark returns home, so a past review can never be reopened, and a rep left unmarked (by closing the tab on its review) stays unmarked for good and never counts toward levelling up. Add a History screen, reached from a "History" link on home, that lists every saved rep grouped under day headings, newest first, and opens a rep's review when its row is chosen. At 390x844 and 1300x900, after one finished rep, History must show a "today · 1 rep" heading with one row carrying the item title on the left and "mark it" on the right in the accent colour, with the row outlined in the accent colour.
   - Behavior:
