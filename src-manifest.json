@@ -1,12 +1,26 @@
 {
   "files": [
+    "content.js",
     "main.js",
+    "queue.js",
     "stats.js",
     "store.js",
     "style.css"
   ],
   "srcRoot": "src",
   "regions": [
+    {
+      "selector": "#c-101",
+      "label": "C 101",
+      "file": "content.js",
+      "line": 10,
+      "files": [
+        {
+          "file": "content.js",
+          "line": 10
+        }
+      ]
+    },
     {
       "selector": "#createdAt",
       "label": "Created At",
@@ -24,10 +38,22 @@
   "lens": "ui",
   "modules": [
     {
+      "path": "content.js",
+      "lines": 90,
+      "imports": [],
+      "purpose": "Practice items, loaded from the JSON files under src/data/."
+    },
+    {
       "path": "main.js",
       "lines": 20,
       "imports": [],
       "purpose": "App entry point."
+    },
+    {
+      "path": "queue.js",
+      "lines": 26,
+      "imports": [],
+      "purpose": "The unseen-item queue."
     },
     {
       "path": "stats.js",
