@@ -206,3 +206,26 @@
   - File: `src/style.css`, `src/screens/home.js`, `tests/home.test.js`, `CLAUDE.md`
   - Verify: 1300x900, 390x844 → /, / ; click "History", / ; click "Start coding rep"
   <!-- id: a1e5fb38-4ff1-4288-a012-9070f0f45899 -->
+
+- [ ] **[MEDIUM]** Centre home vertically in the window when its content is shorter than the window
+  - Type: bug
+  - Description: On desktop the home screen starts 32px from the top and leaves the rest of the window empty: in a 1331x1247 window about 880px of blank space sits under the History link, so the content looks stuck to the top. It is already centred side to side. Centre home vertically when its content is shorter than the window, and do the same for History, which shares the layout. At 1300x900 home must sit with roughly equal space above its first line and below the History link; at 390x844 it must look exactly as it does today.
+  - Behavior:
+    1. At 900px and wider, when home's content is shorter than the window, the space above the "debug dojo" line and the space below the History link are equal, to within a few pixels.
+    2. When the content is taller than the window it starts at the top with the normal page padding and the page scrolls, as now. Content must never be pushed above the top edge or cut off.
+    3. History follows the same rule: its empty state and short lists are centred; a list taller than the window starts at the top and scrolls.
+    4. The coding opening, the repo opening and the review stay top-aligned at every width. Their height changes from step to step, and centring them would make the content jump during a rep.
+    5. Nothing changes below 900px.
+  - Implementation notes:
+    - The 900px media query in `src/style.css` sets `min-height: 0` on `.home` and `.history`, which is what collapses them to their content and leaves the gap below. Centring needs the screen to fill the window's height again (the base `.screen` rule uses `calc(100vh - 48px)`; the desktop `#app` padding is 32px top and bottom, so use the matching value) with its content centred on the vertical axis.
+    - Use a method that falls back to top alignment when the content overflows, such as auto margins on the first and last child or `justify-content: safe center`, so a long History never loses its top rows.
+    - This is a CSS-only change. No JavaScript reads the window height.
+  - Acceptance criteria:
+    - At 1300x900 and 1600x900 the gap above home's first line and the gap below its last line differ by no more than 8px.
+    - At 1000x500, where home is taller than the window, the first line is fully visible at the top and the page scrolls to the History link.
+    - Home's horizontal centring and 720px column are unchanged.
+    - The opening screens and the review render exactly as before at 1300x900.
+  - Out of scope: any change to what home shows; the phone layout; vertical centring of the opening screens or the review.
+  - File: `src/style.css`
+  - Verify: 1300x900, 1600x900, 1000x500, 390x844 → /, / ; click "History"
+  <!-- id: 63562fc4-66e4-4f0c-8945-3fbadb93bf09 -->
