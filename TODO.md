@@ -162,3 +162,27 @@
   - File: `src/data/repo-batch-1.json`, `src/content.js`, `src/screens/review.js`, `tests/content.test.js`, `tests/review.test.js`
   - Verify: 1300x900, 390x844 → / ; click "Start repo rep" ; click "Run the tests" ; click "Next: what's broken" ; click "I'm stuck on this step" ; click "I'm stuck on this step"
   <!-- id: 5bce0f69-9d46-48ff-9397-f33b7c45e445 -->
+
+- [ ] **[MEDIUM]** Add a History screen that lists past reps by day and reopens their reviews
+  - Type: feature
+  - Description: The review opens only at the end of a rep and choosing a mark returns home, so a past review can never be reopened, and a rep left unmarked (by closing the tab on its review) stays unmarked for good and never counts toward levelling up. Add a History screen, reached from a "History" link on home, that lists every saved rep grouped under day headings, newest first, and opens a rep's review when its row is chosen. At 390x844 and 1300x900, after one finished rep, History must show a "today · 1 rep" heading with one row carrying the item title on the left and "mark it" on the right in the accent colour, with the row outlined in the accent colour.
+  - Behavior:
+    1. Home gets a text link reading "History" under the two start buttons, styled like the other text links. It is shown even when there are no reps.
+    2. History groups reps by the local calendar day of `createdAt`, newest day first and newest rep first within a day. The heading for the current day reads "today", the day before reads "yesterday", and older days show the date, each followed by the count, for example "today · 2 reps" or "yesterday · 1 rep".
+    3. Each row is a button showing the item title, a small "coding" or "repo" label, and on the right the time to start as m:ss followed by the mark, for example "0:42 · matched". A rep with no mark shows "mark it" instead and has an accent outline.
+    4. Choosing a row opens that rep's review with the item looked up by the rep's `itemId`. If the item is no longer in the content, the row shows the title "Item no longer available", is not a button, and still shows its time and mark.
+    5. A review opened from History has a "Back to history" link, and choosing a mark returns to History rather than home. A review opened at the end of a rep behaves as today and returns home.
+    6. In a review opened from History, a rep that already has a mark shows that mark's button as selected, and choosing another one changes the mark.
+    7. With no reps, History shows one line: "No reps yet. Finished reps appear here." and a link back to home.
+    8. History has a "Home" link at the top.
+  - Acceptance criteria:
+    - The grouping is a pure function in `src/stats.js` that takes the reps and today's date and returns the days with their reps, reusing the existing day logic there so History and the streak can never disagree about which day a rep belongs to. It is tested in Node, including a rep made just before midnight and one just after.
+    - History reads reps only through `createStore`, and nothing new is stored: no counters, no cached groups.
+    - Nothing can be deleted or edited from History other than a rep's mark.
+    - Changing a mark from History is reflected on home's level and trend the next time home is shown.
+    - History uses the single centred column at every width, like home.
+    - Add `src/screens/history.js` to "Key files in this repo" in `CLAUDE.md`, and update the review line there to mention that it can return to History.
+  - Out of scope: filters, search or sorting options; deleting reps; charts on History; a desktop layout for home or History; the full run.
+  - File: `src/screens/history.js`, `src/screens/home.js`, `src/screens/review.js`, `src/main.js`, `src/stats.js`, `src/style.css`, `tests/history.test.js`, `tests/stats.test.js`, `tests/review.test.js`, `tests/home.test.js`, `CLAUDE.md`
+  - Verify: 1300x900, 390x844 → / ; click "Start coding rep" ; click "I'm stuck on this step" ; click "I'm stuck on this step" ; click "I'm stuck on this step" ; click "Missed" ; click "History"
+  <!-- id: c53a540c-3dd7-4a3b-95d6-e24803b9bc52 -->
