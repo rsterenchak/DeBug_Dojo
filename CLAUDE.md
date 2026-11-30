@@ -72,7 +72,8 @@ The in-app Claude assistant's chat (Sonnet) gets context through three distinct 
 ## Key files in this repo
 
 - `index.html` — the only page. Loads `src/style.css` and `src/main.js` with relative paths.
-- `src/main.js` — entry point. Mounts the current screen into `#app`.
+- `src/main.js` — entry point and screen router. `show(screen, params)` mounts one screen into `#app`, passing it the store, the items and `show`.
+- `src/screens/coding-opening.js` — the coding opening screen. `createSession` holds the step rules and builds the saved rep; `mountCodingOpening` draws it.
 - `src/store.js` — rep records in local storage, one record per rep with an id and a creation time. ALL reads and writes of rep data go through `createStore`; nothing derived is stored.
 - `src/stats.js` — pure functions that derive the streak, time-to-start, trend and current level from the rep records. Holds the level-up rule.
 - `src/content.js` — loads practice items from `src/data/` through `src/data/index.json`, and validates each item with `checkItem`.

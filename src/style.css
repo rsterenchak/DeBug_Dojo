@@ -45,14 +45,167 @@ body {
   color: var(--text-secondary);
 }
 
-.placeholder-title {
+/* A screen fills the column's height so its actions sit at the bottom, as
+   in the mockups. */
+.screen {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 48px);
+}
+
+.grow {
+  flex: 1;
+}
+
+/* Header: what is being practised, and the count-up clock. */
+.screen-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--font-mono);
+}
+
+.meta {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.timer {
+  font-size: 20px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The statement, folded until "Show all". */
+.statement {
+  margin-top: 16px;
+  padding: 12px;
+  background: var(--raised);
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  white-space: pre-line;
+}
+
+.statement-toggle {
+  padding: 0;
+  background: none;
+  border: none;
+  font: inherit;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+/* One segment per step; the segments up to the current step are lit. */
+.step-bars {
+  display: flex;
+  gap: 6px;
+  margin: 22px 0 8px;
+}
+
+.step-bars span {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--hairline);
+}
+
+.step-bars .on {
+  background: var(--accent);
+}
+
+.step-count {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.step-title {
+  margin: 8px 0 4px;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.step-hint {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.step-field {
+  width: 100%;
+  min-height: 150px;
+  padding: 12px;
+  background: var(--raised);
+  color: var(--text);
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.step-field:focus {
+  outline: 1px solid var(--accent);
+  border-color: var(--accent);
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.button-primary,
+.button-secondary {
+  padding: 12px 14px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.button-primary {
+  flex: 1;
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 1px solid var(--accent);
+  font-weight: 500;
+}
+
+.button-secondary {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--hairline);
+}
+
+.button-secondary[hidden] {
+  display: none;
+}
+
+/* Message screens: loading errors, an empty queue, a saved rep. */
+.notice {
+  min-height: 0;
+}
+
+.notice-title {
   margin: 48px 0 8px;
   font-size: 22px;
   font-weight: 500;
   line-height: 1.3;
 }
 
-.placeholder-body {
-  margin: 0;
+.notice-body {
+  margin: 0 0 24px;
   color: var(--text-secondary);
+}
+
+.notice .button-primary {
+  flex: none;
 }
