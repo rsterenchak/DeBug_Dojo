@@ -1,0 +1,246 @@
+// The coding opening: a statement, then three steps in a fixed order, each
+// committed with its own time, ending in a saved rep. Layout follows
+// docs/mockups/coding-opening.html.
+//
+// The rules of a rep (step order, what each commit records, the saved record)
+// live in createSession, which never touches the DOM, so tests run it in Node.
+// mountCodingOpening only draws the current state and forwards clicks.
+
+// The steps in the order they are taken. `answer` is the key the typed text is
+// saved under in the rep's answers.
+export const STEPS = [
+  {
+    answer: 'ask',
+    title: 'Say the ask in one sentence',
+    hint: 'Plain words. No story, no code.',
+    label: 'The ask in one sentence',
+    next: 'Next: worked example',
+  },
+  {
+    answer: 'example',
+    title: 'Work one example by hand',
+    hint: 'Pick a small input and write the answer you expect.',
+    label: 'A worked example',
+    next: 'Next: pattern guess',
+  },
+  {
+    answer: 'pattern',
+    title: 'Name the pattern',
+    hint: 'Your best guess, and the words in the statement that point to it.',
+    label: 'Pattern guess',
+    next: 'Check my start',
+  },
+];
+
+// Statements longer than this many characters are folded until "Show all".
+export const FOLD_AT = 120;
+
+const MS_PER_SECOND = 1000;
+const CLOCK_TICK_MS = 250;
+
+// Elapsed time as mm:ss. Minutes keep counting past 59, because a rep has no
+// time limit and the clock never wraps.
+export function formatClock(elapsedMs) {
+  const totalSeconds = Math.max(0, Math.floor(elapsedMs / MS_PER_SECOND));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+}
+
+// The folded form of `text`: cut at the last space before `limit` and marked
+// with an ellipsis. Text that already fits is returned whole with
+// `folded: false`, so the screen knows to leave out "Show all".
+export function foldText(text, limit = FOLD_AT) {
+  if (text.length <= limit) return { text, folded: false };
+  const cut = text.lastIndexOf(' ', limit);
+  const head = text.slice(0, cut > 0 ? cut : limit).replace(/[\s,.;:]+$/, '');
+  return { text: `${head}…`, folded: true };
+}
+
+// One rep in progress. `now` can be replaced so tests get predictable times.
+// The statement counts as shown the moment the session is created.
+export function createSession({ item, level, now = () => Date.now() }) {
+  const shownAt = now();
+  const events = [{ type: 'shown', at: shownAt }];
+  const answers = Object.fromEntries(STEPS.map((step) => [step.answer, '']));
+  let index = 0;
+
+  return {
+    shownAt,
+
+    // Position of the step on screen, 0-based.
+    get index() {
+      return index;
+    },
+
+    get step() {
+      return STEPS[index];
+    },
+
+    get isLast() {
+      return index === STEPS.length - 1;
+    },
+
+    answer(stepIndex = index) {
+      return answers[STEPS[stepIndex].answer];
+    },
+
+    setAnswer(text) {
+      answers[STEPS[index].answer] = text;
+    },
+
+    // Commit the step on screen and move to the next one. Committing a step
+    // again after going back records it again, so the last commit wins.
+    next() {
+      if (index === STEPS.length - 1) return;
+      events.push({ type: 'step', step: index + 1, at: now() });
+      index += 1;
+    },
+
+    // Return to the previous step. The typed text of every step is kept, and
+    // nothing is recorded: going back is not a commit.
+    back() {
+      if (index > 0) index -= 1;
+    },
+
+    // Commit the last step and open the review. Returns the fields for
+    // store.addRep, with the statement's shown time as the rep's creation time.
+    finish() {
+      const at = now();
+      events.push({ type: 'step', step: STEPS.length, at }, { type: 'review', at });
+      return {
+        createdAt: shownAt,
+        kind: 'coding',
+        level,
+        itemId: item.id,
+        events: events.map((event) => ({ ...event })),
+        answers: { ...answers },
+        mark: null,
+      };
+    },
+  };
+}
+
+// Build one element with a class and, optionally, its text. Text always goes
+// through textContent, never innerHTML, so item content cannot inject markup.
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+// The folded statement with its "Show all" / "Show less" toggle.
+function buildStatement(statement) {
+  const box = el('div', 'statement');
+  const body = el('span', 'statement-text');
+  box.append(body);
+
+  const short = foldText(statement);
+  if (!short.folded) {
+    body.textContent = statement;
+    return box;
+  }
+
+  const toggle = el('button', 'statement-toggle');
+  toggle.type = 'button';
+  let open = false;
+  function render() {
+    body.textContent = open ? statement : short.text;
+    toggle.textContent = open ? 'Show less' : 'Show all';
+    toggle.setAttribute('aria-expanded', String(open));
+  }
+  toggle.addEventListener('click', () => {
+    open = !open;
+    render();
+  });
+  render();
+  box.append(' ', toggle);
+  return box;
+}
+
+// Mount the coding opening for `item` at `level` into `container`. When the
+// last step is committed the rep is saved through `store` and `show` opens the
+// review with the saved rep's id. Returns a cleanup that stops the clock.
+export function mountCodingOpening(container, { item, level }, { store, show, now = () => Date.now() }) {
+  const session = createSession({ item, level, now });
+
+  const screen = el('section', 'screen coding-opening');
+
+  const top = el('div', 'screen-top');
+  const timer = el('span', 'timer', formatClock(0));
+  timer.setAttribute('role', 'timer');
+  timer.setAttribute('aria-label', 'Time since the statement was shown');
+  top.append(el('span', 'meta', `coding · level ${level}`), timer);
+
+  const bars = el('div', 'step-bars');
+  const segments = STEPS.map(() => el('span'));
+  bars.append(...segments);
+
+  const stepCount = el('p', 'step-count');
+  const title = el('h1', 'step-title');
+  const hint = el('p', 'step-hint');
+  const field = el('textarea', 'step-field');
+  field.addEventListener('input', () => session.setAnswer(field.value));
+
+  const actions = el('div', 'actions');
+  const backButton = el('button', 'button-secondary', 'Back');
+  backButton.type = 'button';
+  const nextButton = el('button', 'button-primary');
+  nextButton.type = 'button';
+  actions.append(backButton, nextButton);
+
+  screen.append(
+    top,
+    buildStatement(item.statement),
+    bars,
+    stepCount,
+    title,
+    hint,
+    field,
+    el('div', 'grow'),
+    actions,
+  );
+  container.append(screen);
+
+  // Redraw everything that depends on the current step.
+  function renderStep() {
+    const { step, index } = session;
+    segments.forEach((segment, i) => segment.classList.toggle('on', i <= index));
+    stepCount.textContent = `step ${index + 1} of ${STEPS.length}`;
+    title.textContent = step.title;
+    hint.textContent = step.hint;
+    field.value = session.answer();
+    field.setAttribute('aria-label', step.label);
+    backButton.hidden = index === 0;
+    nextButton.textContent = step.next;
+  }
+
+  backButton.addEventListener('click', () => {
+    session.back();
+    renderStep();
+    field.focus();
+  });
+
+  let finished = false;
+  nextButton.addEventListener('click', () => {
+    if (finished) return;
+    if (!session.isLast) {
+      session.next();
+      renderStep();
+      field.focus();
+      return;
+    }
+    finished = true;
+    const rep = store.addRep(session.finish());
+    show('review', { repId: rep.id, item });
+  });
+
+  function tick() {
+    timer.textContent = formatClock(now() - session.shownAt);
+  }
+  const clock = setInterval(tick, CLOCK_TICK_MS);
+
+  renderStep();
+  return () => clearInterval(clock);
+}
