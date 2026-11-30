@@ -21,7 +21,7 @@
   - File: `src/screens/coding-opening.js`, `src/main.js`, `src/style.css`
   <!-- id: 23f5ac12-66dd-42c6-aff0-e7e0c48bef11 -->
 
-- [ ] **[MEDIUM]** Lay out the coding opening in two panes on desktop
+- [x] **[MEDIUM]** Lay out the coding opening in two panes on desktop — Completed: 2026-11-30
   - Type: feature
   - Description: On a wide window the coding opening keeps the 430px phone column, so most of the window is empty and the primary button sits at the bottom of the viewport, far from the field. From 900px wide, lay the screen out in two panes: the statement on the left, shown in full with no fold and no toggle, and on the right the header (meta and timer), the step bars, the step count, title, hint and field, with the actions directly under the field. Below 900px nothing changes. At 1300x900 and 1000x700 the render must show two panes side by side, the whole statement on the left with no "Show all", and the button immediately below the field with no large gap; at 390x844 it must be the same single column as today, with the folded statement and "Show all".
   - Acceptance criteria:

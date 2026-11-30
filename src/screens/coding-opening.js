@@ -159,13 +159,24 @@ function buildStatement(statement) {
   return box;
 }
 
+// The whole statement, never folded. The stylesheet shows it only on a wide
+// window, in the reading pane, where the folded box and its toggle are hidden.
+function buildFullStatement(statement) {
+  return el('div', 'statement statement-full', statement);
+}
+
 // Mount the coding opening for `item` at `level` into `container`. When the
 // last step is committed the rep is saved through `store` and `show` opens the
 // review with the saved rep's id. Returns a cleanup that stops the clock.
 export function mountCodingOpening(container, { item, level }, { store, show, now = () => Date.now() }) {
   const session = createSession({ item, level, now });
 
-  const screen = el('section', 'screen coding-opening');
+  // Two panes: reading on the left, work on the right. Below 900px the
+  // reading pane is hidden and the work pane is the single phone column, with
+  // the folded statement in its place under the header.
+  const screen = el('section', 'screen panes coding-opening');
+  const readPane = el('div', 'pane pane-read');
+  const workPane = el('div', 'pane pane-work');
 
   const top = el('div', 'screen-top');
   const timer = el('span', 'timer', formatClock(0));
@@ -190,9 +201,13 @@ export function mountCodingOpening(container, { item, level }, { store, show, no
   nextButton.type = 'button';
   actions.append(backButton, nextButton);
 
-  screen.append(
+  const folded = buildStatement(item.statement);
+  folded.classList.add('narrow-only');
+
+  readPane.append(buildFullStatement(item.statement));
+  workPane.append(
     top,
-    buildStatement(item.statement),
+    folded,
     bars,
     stepCount,
     title,
@@ -201,6 +216,7 @@ export function mountCodingOpening(container, { item, level }, { store, show, no
     el('div', 'grow'),
     actions,
   );
+  screen.append(readPane, workPane);
   container.append(screen);
 
   // Redraw everything that depends on the current step.
