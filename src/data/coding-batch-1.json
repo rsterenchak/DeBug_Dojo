@@ -1,0 +1,238 @@
+{
+  "items": [
+    {
+      "id": "c-101",
+      "kind": "coding",
+      "level": 1,
+      "title": "Longest run of equal values",
+      "statement": "Given an array of integers, return the length of the longest stretch of consecutive positions that all hold the same value. An empty array has a longest stretch of 0.",
+      "key": {
+        "ask": "Find the length of the longest block of adjacent equal numbers.",
+        "example": { "input": "[4, 4, 1, 1, 1, 2]", "result": "3 (the three 1s)" },
+        "pattern": "Single pass with a running count that resets when the value changes.",
+        "tells": ["consecutive positions", "longest stretch", "same value"]
+      }
+    },
+    {
+      "id": "c-102",
+      "kind": "coding",
+      "level": 1,
+      "title": "First word seen twice",
+      "statement": "Given a list of words, scan it from left to right and return the first word that appears a second time. If no word repeats, return null.",
+      "key": {
+        "ask": "Return the earliest word, by position of its second appearance, that has already been seen.",
+        "example": { "input": "[\"ox\", \"ant\", \"bee\", \"ant\", \"ox\"]", "result": "\"ant\" (it repeats at index 3, before \"ox\" repeats at index 4)" },
+        "pattern": "Hash set of words seen so far; stop at the first word already in the set.",
+        "tells": ["left to right", "appears a second time", "first word"]
+      }
+    },
+    {
+      "id": "c-103",
+      "kind": "coding",
+      "level": 1,
+      "title": "Pair with a given difference",
+      "statement": "Given a sorted array of distinct integers and a number k, return true if two elements of the array differ by exactly k, and false otherwise.",
+      "key": {
+        "ask": "Decide whether any two numbers in the sorted list are exactly k apart.",
+        "example": { "input": "[1, 3, 6, 10], k = 4", "result": "true (6 and 10)" },
+        "pattern": "Two pointers moving forward through the sorted array (a hash set also works).",
+        "tells": ["sorted array", "two elements", "differ by exactly k"]
+      }
+    },
+    {
+      "id": "c-104",
+      "kind": "coding",
+      "level": 1,
+      "title": "Brackets closed in order",
+      "statement": "Given a string made only of the characters ( ) [ ] { }, return true if every opening bracket is closed by the matching kind of bracket, and brackets close in the reverse order they were opened.",
+      "key": {
+        "ask": "Check that the brackets in the string are properly matched and nested.",
+        "example": { "input": "\"([]{})\" and \"([)]\"", "result": "true and false" },
+        "pattern": "Stack of open brackets; each closing bracket must match the top.",
+        "tells": ["matching kind", "reverse order they were opened"]
+      }
+    },
+    {
+      "id": "c-105",
+      "kind": "coding",
+      "level": 1,
+      "title": "Most frequent word",
+      "statement": "Given a sentence of lowercase words separated by single spaces, return the word that occurs most often. If several words tie, return the one whose first occurrence comes earliest.",
+      "key": {
+        "ask": "Find the most common word, breaking ties by which appeared first.",
+        "example": { "input": "\"to be or not to be\"", "result": "\"to\" (ties with \"be\" at 2, but appears first)" },
+        "pattern": "Frequency map, then one pass in sentence order to pick the highest count.",
+        "tells": ["occurs most often", "first occurrence"]
+      }
+    },
+    {
+      "id": "c-106",
+      "kind": "coding",
+      "level": 1,
+      "title": "Largest sum of k neighbours",
+      "statement": "Given an array of integers and a number k no larger than its length, return the largest sum of any k consecutive elements.",
+      "key": {
+        "ask": "Find the biggest total over every block of k adjacent numbers.",
+        "example": { "input": "[2, 1, 5, 1, 3, 2], k = 3", "result": "9 (5 + 1 + 3)" },
+        "pattern": "Fixed-size sliding window: add the entering element, subtract the leaving one.",
+        "tells": ["k consecutive elements", "largest sum"]
+      }
+    },
+    {
+      "id": "c-201",
+      "kind": "coding",
+      "level": 2,
+      "title": "Warehouse audit run",
+      "statement": "During a warehouse audit, each shelf holds a row of bins with item counts, none of them negative. An auditor picks one unbroken run of bins and must recount it in a single trip, so the run's total count can be at most the trip capacity C. Given the counts and C, report how many bins the longest such run covers.",
+      "key": {
+        "ask": "Find the longest contiguous subarray whose sum is at most C.",
+        "example": { "input": "counts [3, 1, 2, 1, 4, 1], C = 5", "result": "3 (bins 1, 2, 1 total 4)" },
+        "pattern": "Variable-size sliding window: grow on the right, shrink from the left while the total exceeds C.",
+        "tells": ["unbroken run", "longest", "at most", "none of them negative"]
+      }
+    },
+    {
+      "id": "c-202",
+      "kind": "coding",
+      "level": 2,
+      "title": "Next higher marker",
+      "statement": "Hikers on a ridge trail log the altitude at each marker in the order they pass them. For every marker the guide wants the distance, counted in markers, to the next marker further along the trail that is strictly higher. Markers with no strictly higher marker ahead get 0.",
+      "key": {
+        "ask": "For each element, return how many positions ahead the next greater element is, or 0.",
+        "example": { "input": "[3, 5, 4, 2, 6]", "result": "[1, 3, 2, 1, 0]" },
+        "pattern": "Monotonic stack of indices still waiting for a higher value.",
+        "tells": ["next marker further along", "strictly higher", "for every marker"]
+      }
+    },
+    {
+      "id": "c-203",
+      "kind": "coding",
+      "level": 2,
+      "title": "Library desk cover",
+      "statement": "A small library records each loan as an interval of days [out, back], both days included. The front desk needs cover on every day at least one book is out. Given the loans in any order, return the stretches of days that need cover as a list of non-overlapping intervals, sorted by start day. Loans that overlap or share a day belong to the same stretch.",
+      "key": {
+        "ask": "Merge overlapping intervals and return them sorted.",
+        "example": { "input": "[[5, 8], [1, 3], [2, 4], [9, 10]]", "result": "[[1, 4], [5, 8], [9, 10]]" },
+        "pattern": "Sort by start, then merge each interval into the last one when they overlap.",
+        "tells": ["interval", "in any order", "overlap or share a day", "non-overlapping"]
+      }
+    },
+    {
+      "id": "c-204",
+      "kind": "coding",
+      "level": 2,
+      "title": "Drone across the field",
+      "statement": "A rescue drone flies low over a field mapped as a grid. Open cells are '.', masts are '#', the drone starts at 'S' and must reach 'T'. Each minute it moves one cell up, down, left or right, never into a mast or off the grid. Return the fewest minutes it needs to reach T, or -1 if it cannot.\n\nS.#\n#..\n..T",
+      "key": {
+        "ask": "Find the length of the shortest path between two cells in a grid with walls.",
+        "example": { "input": "the 3 x 3 grid in the statement", "result": "4 (right, down, right, down)" },
+        "pattern": "Breadth-first search from S, one layer per minute.",
+        "tells": ["grid", "fewest minutes", "up, down, left or right"]
+      }
+    },
+    {
+      "id": "c-205",
+      "kind": "coding",
+      "level": 2,
+      "title": "Elevation questions",
+      "statement": "A cycling club logs the elevation change for each kilometre of a route, which can be negative on descents. Riders send in many queries of the form [a, b], asking for the total change from kilometre a to kilometre b, both included. Return the answers in the order the queries arrived.",
+      "key": {
+        "ask": "Answer many range-sum questions over the same array.",
+        "example": { "input": "changes [2, -1, 3, 4], queries [[0, 2], [1, 3]]", "result": "[4, 6]" },
+        "pattern": "Prefix sums: build once, answer each query as prefix[b + 1] - prefix[a].",
+        "tells": ["many queries", "total change", "from kilometre a to kilometre b"]
+      }
+    },
+    {
+      "id": "c-206",
+      "kind": "coding",
+      "level": 2,
+      "title": "Print shop speed",
+      "statement": "A print shop has a list of jobs, job i needing p[i] pages, and must clear all of them within H minutes. Each minute the printer works on one job and prints up to c pages of it; if fewer than c pages are left on that job it finishes the job and sits idle for the rest of the minute. Return the smallest whole-number speed c that clears every job within H minutes. H is at least the number of jobs.",
+      "key": {
+        "ask": "Find the minimum per-minute capacity so the sum of ceil(p[i] / c) is at most H.",
+        "example": { "input": "p = [3, 6, 7, 11], H = 8", "result": "4 (1 + 2 + 2 + 3 = 8 minutes; c = 3 needs 10)" },
+        "pattern": "Binary search on the answer c, checking each candidate in one pass.",
+        "tells": ["smallest whole-number speed", "within H minutes", "up to c pages"]
+      }
+    },
+    {
+      "id": "c-301",
+      "kind": "coding",
+      "level": 3,
+      "title": "Reach column",
+      "statement": "A trading desk fills in a table with one row per day. The price column is given. The reach column is filled like this: start on that day's row and walk upwards one row at a time, counting each row you stand on, and stop before the first row whose price is greater than the price on the starting row. The top of the table also stops the walk.\n\nday | price | reach\n0 | 100 | 1\n1 | 80 | 1\n2 | 60 | 1\n3 | 70 | 2\n4 | 60 | 1\n5 | 75 | 4\n\nGiven the price column, return the reach column.",
+      "key": {
+        "ask": "For each day, count how many consecutive days ending there have a price no higher than that day's price.",
+        "example": { "input": "prices [100, 80, 60, 70, 60, 75]", "result": "[1, 1, 1, 2, 1, 4]" },
+        "pattern": "Monotonic stack of earlier days with higher prices, reusing each popped day's reach.",
+        "tells": ["walk upwards", "stop before the first row whose price is greater"]
+      }
+    },
+    {
+      "id": "c-302",
+      "kind": "coding",
+      "level": 3,
+      "title": "Notebook pairs",
+      "statement": "An inspector walks a conveyor belt from the left end. Before the first crate she writes 0 in her notebook, and after each crate she writes the running total of weights so far. Crates can weigh a negative amount when they hold balloons. When she reaches the end she counts the pairs of notebook entries where a later entry minus an earlier entry is exactly T. Given the crate weights and T, return her count.",
+      "key": {
+        "ask": "Count the contiguous subarrays whose sum is exactly T.",
+        "example": { "input": "weights [1, 2, 1, 2, 1], T = 3", "result": "4 (running totals 0, 1, 3, 4, 6, 7)" },
+        "pattern": "Prefix sums with a hash map counting how often each running total has appeared.",
+        "tells": ["running total", "later entry minus an earlier entry"]
+      }
+    },
+    {
+      "id": "c-303",
+      "kind": "coding",
+      "level": 3,
+      "title": "Ledger with a peek",
+      "statement": "A ledger starts empty and receives a list of instructions in order. '+x' writes the number x as a new entry at the bottom. '-' crosses out the bottom entry that is not already crossed out. '?' copies, onto a separate sheet, the largest entry that is not crossed out. Every '-' and '?' arrives while at least one entry is not crossed out. Return the numbers on the separate sheet, in the order they were copied.",
+      "key": {
+        "ask": "Support push, pop and get-maximum on a stack, each in constant time.",
+        "example": { "input": "['+3', '+7', '?', '-', '?', '+5', '?']", "result": "[7, 3, 5]" },
+        "pattern": "Stack that stores the running maximum alongside each value.",
+        "tells": ["bottom entry that is not already crossed out", "largest entry that is not crossed out"]
+      }
+    },
+    {
+      "id": "c-304",
+      "kind": "coding",
+      "level": 3,
+      "title": "Lamp passes",
+      "statement": "A corridor has n lamps, numbered 1 to n, all switched off. A caretaker makes n passes along it. On pass j she flips the switch of every lamp whose number is a multiple of j, and leaves the rest alone. After the last pass, return how many lamps are on. n can be as large as one billion.",
+      "key": {
+        "ask": "Count the numbers from 1 to n that have an odd number of divisors.",
+        "example": { "input": "n = 10", "result": "3 (lamps 1, 4 and 9)" },
+        "pattern": "Math: only perfect squares have an odd number of divisors, so the answer is floor(sqrt(n)).",
+        "tells": ["multiple of j", "as large as one billion"]
+      }
+    },
+    {
+      "id": "c-305",
+      "kind": "coding",
+      "level": 3,
+      "title": "Tag cutter",
+      "statement": "A tag cutter reads a word one letter at a time and cuts it into pieces. It starts a piece at the first letter. Each following letter joins the current piece, unless the same letter is already in the current piece; then the cutter starts a new piece with that letter. Return the number of pieces the cutter produces.",
+      "key": {
+        "ask": "Split the word greedily into pieces with no repeated letter and count the pieces.",
+        "example": { "input": "\"abacaba\"", "result": "4 (ab | ac | ab | a)" },
+        "pattern": "Greedy scan with a set of the current piece's letters, cleared at each cut.",
+        "tells": ["one letter at a time", "already in the current piece"]
+      }
+    },
+    {
+      "id": "c-306",
+      "kind": "coding",
+      "level": 3,
+      "title": "Grid of tallies",
+      "statement": "A rectangular board has some cells marked as blocked. A tally is written in every cell: the top-left cell gets 1, a blocked cell gets 0, and any other cell gets the tally of the cell directly above it plus the tally of the cell directly to its left, where a missing neighbour counts as 0. Given the board, return the tally in the bottom-right cell.\n\n1 | 1 | 1\n1 | # | 1\n1 | 1 | 2",
+      "key": {
+        "ask": "Count the paths from the top-left to the bottom-right cell that only move right or down and avoid blocked cells.",
+        "example": { "input": "the 3 x 3 board in the statement, centre blocked", "result": "2" },
+        "pattern": "Dynamic programming over the grid, one row at a time.",
+        "tells": ["cell directly above", "cell directly to its left"]
+      }
+    }
+  ]
+}
