@@ -214,6 +214,86 @@ body {
   flex: none;
 }
 
+/* Review: my start beside the answer key, one row per step. The two sides
+   stack at phone width and sit side by side from 900px (below). */
+.review-time {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 16px;
+  font-family: var(--font-mono);
+}
+
+.review-time-label {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.review-time-value {
+  font-size: 20px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.compare-row {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.compare-label {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.compare-side {
+  padding: 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.compare-mine {
+  background: var(--raised);
+}
+
+.compare-key {
+  border-color: var(--accent);
+}
+
+.compare-heading {
+  margin: 0 0 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.compare-key .compare-heading {
+  color: var(--accent);
+}
+
+.compare-line {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.compare-line + .compare-line {
+  margin-top: 6px;
+}
+
+.review .step-count {
+  margin-top: 24px;
+}
+
+.mark-button {
+  flex: 1;
+}
+
 /* Two-pane screens. Below 900px a .panes screen is the phone column: the
    reading pane is hidden and the work pane fills the height, so the actions
    sit at the bottom. From 900px reading is on the left and work on the right,
@@ -252,6 +332,19 @@ body {
   .narrow-only,
   .panes .grow {
     display: none;
+  }
+
+  .compare-row {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 16px;
+  }
+
+  .compare-label {
+    grid-column: 1 / -1;
+  }
+
+  .review {
+    min-height: 0;
   }
 
   .pane-read .statement {
