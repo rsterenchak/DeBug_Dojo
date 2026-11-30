@@ -228,3 +228,38 @@ test('with no timed starts the latest start stat reads --:--', () => {
     delete globalThis.document;
   }
 });
+
+// From 900px home and History fill the window's height and centre their
+// content with auto margins, which fall back to top alignment when the
+// content is taller than the window. The openings and the review stay
+// top-aligned. These read the stylesheet, since the tests run without a DOM.
+import { readFileSync } from 'node:fs';
+
+const css = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8');
+
+function wideBlock() {
+  const start = css.indexOf('@media (min-width: 900px)');
+  assert.ok(start >= 0, 'stylesheet has a 900px media query');
+  let depth = 0;
+  for (let i = css.indexOf('{', start); i < css.length; i += 1) {
+    if (css[i] === '{') depth += 1;
+    if (css[i] === '}') depth -= 1;
+    if (depth === 0) return css.slice(start, i + 1);
+  }
+  throw new Error('unclosed media block');
+}
+
+test('from 900px home and History fill the window and centre their content vertically', () => {
+  const wide = wideBlock();
+  assert.match(wide, /\.home,\s*\.history\s*\{[^}]*min-height:\s*calc\(100vh - 64px\)/);
+  assert.match(wide, /\.home > :first-child,\s*\.history > :first-child\s*\{[^}]*margin-top:\s*auto/);
+  assert.match(wide, /\.home > :last-child,\s*\.history > :last-child\s*\{[^}]*margin-bottom:\s*auto/);
+  assert.match(wide, /\.home \.grow\s*\{[^}]*flex:\s*none/);
+  assert.doesNotMatch(wide, /\.home\s*\{[^}]*justify-content:\s*center/, 'plain centring would push tall content above the top');
+});
+
+test('from 900px the review stays top-aligned and collapses to its content', () => {
+  const wide = wideBlock();
+  assert.match(wide, /\.review\s*\{[^}]*min-height:\s*0/);
+  assert.doesNotMatch(wide, /\.review[^{,]*:first-child/);
+});

@@ -650,17 +650,39 @@ button.history-row {
     display: none;
   }
 
-  .review,
-  .home,
-  .history {
+  /* The review is top-aligned and as tall as its content, like the
+     openings: its height changes as it is read, and centring would make it
+     jump. */
+  .review {
     min-height: 0;
   }
 
   /* Home and History are one centred column, wider than the phone's but
-     narrower than the two panes. */
+     narrower than the two panes. They fill the window inside #app's 32px
+     top and bottom padding and centre their content vertically. Auto
+     margins on the first and last child do the centring because they
+     collapse to zero once the content is taller than the window, so a long
+     History starts at the top and scrolls instead of losing its top rows. */
   .home,
   .history {
+    min-height: calc(100vh - 64px);
     max-width: 720px;
+  }
+
+  .home > :first-child,
+  .history > :first-child {
+    margin-top: auto;
+  }
+
+  .home > :last-child,
+  .history > :last-child {
+    margin-bottom: auto;
+  }
+
+  /* On the phone the spacer pins home's starts to the bottom; here it would
+     take the free space the centring needs. */
+  .home .grow {
+    flex: none;
   }
 
   /* Home on a desktop: streak, level and latest start in one row, and the
