@@ -134,7 +134,7 @@
   - Verify: 1300x900, 390x844 → / ; click "Start coding rep" ; click "I'm stuck on this step" ; click "I'm stuck on this step" ; click "I'm stuck on this step"
   <!-- id: 1fcb2a66-5371-4118-8d4e-2b312fe31489 -->
 
-- [ ] **[MEDIUM]** Give the repo review a real answer for "what's broken"
+- [x] **[MEDIUM]** Give the repo review a real answer for "what's broken" — Completed: 2026-11-30
   - Type: bug
   - Description: Step 2 of a repo rep asks what is broken in one sentence, but the review sets that answer beside "It leads to <file>", which answers where to look, not what is wrong. Repo answer keys have no statement of the fault at all. Add a one-sentence `broken` to every repo key, show it in the "What's broken" row, and move the file into the "Where to look next" row with the comparison. After a repo rep at level 1, at 1300x900 and 390x844, the review's "What's broken" key must read as a sentence about the fault, and the "Where to look next" key must name the file to open followed by what to compare.
   - Behavior:
