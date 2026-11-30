@@ -1,0 +1,76 @@
+name: Update source manifest
+
+# ─────────────────────────────────────────────────────────────────
+# SERVED-FROM-SOURCE variant.
+# Use this (instead of deploy.yml) for repos served straight from `main` with
+# NO build step — GitHub Pages set to "Deploy from a branch -> main -> root".
+# Such repos have no dist/ to publish; the source files ARE the served files.
+#
+# This workflow regenerates src-manifest.json (plus src-symbols.json and, when
+# codetour.json / codebook.json exist, src-tours.json / src-book.json) at the
+# repo ROOT (where Pages serves
+# them) and commits them back to main, but only when they changed.
+# The generator runs in deterministic mode (no volatile timestamp/sha) so an
+# unchanged file list produces an identical manifest and no commit.
+#
+# Loop prevention: paths-ignore skips the generated files (so the manifest commit
+# doesn't re-trigger this workflow) and the commit carries [skip ci] as a
+# belt-and-suspenders guard.
+#
+# The onboard script fills gen-src-manifest.cjs with the right generator
+# (.js or .cjs) for this project.
+# ─────────────────────────────────────────────────────────────────
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'TODO.md'
+      - 'src-manifest.json'
+      - 'src-symbols.json'
+      - 'src-tours.json'
+      - 'src-book.json'
+  # claude-book.yml dispatches this after committing codebook.json, since its
+  # GITHUB_TOKEN push would not trigger the push event above.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Generate manifest (repo root, deterministic)
+        run: node scripts/gen-src-manifest.cjs
+        env:
+          MANIFEST_OUT_DIR: '.'
+          MANIFEST_DETERMINISTIC: 'true'
+
+      # The generator also writes src-symbols.json (definitions index for code
+      # tracing), when codetour.json exists, src-tours.json, and when codebook.json
+      # exists, src-book.json. All are served
+      # from the repo root beside the manifest, so commit whichever changed.
+      - name: Commit manifest outputs if they changed
+        run: |
+          files=""
+          for f in src-manifest.json src-symbols.json src-tours.json src-book.json; do
+            if [[ -f "$f" && -n "$(git status --porcelain "$f")" ]]; then
+              files="$files $f"
+            fi
+          done
+          if [[ -n "$files" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add $files
+            git commit -m "Update source manifest [skip ci]"
+            git push
+          else
+            echo "Manifest outputs unchanged — nothing to commit."
+          fi
