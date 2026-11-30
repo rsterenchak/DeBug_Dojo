@@ -186,3 +186,23 @@
   - File: `src/screens/history.js`, `src/screens/home.js`, `src/screens/review.js`, `src/main.js`, `src/stats.js`, `src/style.css`, `tests/history.test.js`, `tests/stats.test.js`, `tests/review.test.js`, `tests/home.test.js`, `CLAUDE.md`
   - Verify: 1300x900, 390x844 → / ; click "Start coding rep" ; click "I'm stuck on this step" ; click "I'm stuck on this step" ; click "I'm stuck on this step" ; click "Missed" ; click "History"
   <!-- id: c53a540c-3dd7-4a3b-95d6-e24803b9bc52 -->
+
+- [ ] **[MEDIUM]** Give home and History a wider desktop column, label the latest time, and line up the two panes
+  - Type: feature
+  - Description: On a wide window home and History still sit in the 430px phone column, the time-to-start number on home does not say it is the latest rep, and on the two-pane screens the statement box starts slightly higher than the header line beside it. From 900px wide, give home and History one centred column about 720px wide; on home, show three stats in a row and put the two start buttons side by side. At 1300x900 home must show streak, level and latest start in one row, the trend below them across the column, and the two start buttons side by side; History must use the same column; and on the coding opening the top edge of the statement box must sit level with the "coding · level 1" line. At 390x844 home must look as it does today apart from the trend label, which must begin with "latest".
+  - Behavior:
+    1. At 900px and wider, `.home` and `.history` are a single centred column about 720px wide. They do not use the two-pane grid and do not stretch to the full 1100px.
+    2. Home on desktop shows three stats in one row: streak, level, and a third labelled "latest start" holding the latest rep's time to start at the current level, or "--:--" when there is none. The trend block below keeps its "time to start · level N" label but no longer repeats the number. The "Start coding rep" and "Start repo rep" buttons sit side by side at equal width, coding on the left, with any supply notices above them and the History link centred below.
+    3. Home on a phone keeps its current arrangement: two stats, then the trend with the number in its heading. Only the heading text changes, to "latest time to start · level N".
+    4. History on desktop keeps its day headings and rows exactly as they are, in the wider column.
+    5. On every screen that uses the two-pane layout (coding opening, repo opening, review), at 900px and wider the top edge of the statement or bug report box lines up with the top edge of the first line of the work pane.
+  - Acceptance criteria:
+    - Every difference between phone and desktop is CSS, by the existing 900px media query. The third stat and the trend heading's number use the existing `.wide-only` and `.narrow-only` classes rather than different markup per width, and no JavaScript reads the window width.
+    - `homeState` and the values it returns do not change; the latest time comes from the same field the trend heading uses now.
+    - At 899px wide home and History are still the phone column.
+    - The two-pane alignment fix does not move anything at phone width.
+    - Update the "Phone width first" line under "Conventions for this repo" in `CLAUDE.md`: home and History use one wider centred column on desktop, and only the reading screens use two panes.
+  - Out of scope: adding recent reps to home; any new chart; changes to History's rows; the full run.
+  - File: `src/style.css`, `src/screens/home.js`, `tests/home.test.js`, `CLAUDE.md`
+  - Verify: 1300x900, 390x844 → /, / ; click "History", / ; click "Start coding rep"
+  <!-- id: a1e5fb38-4ff1-4288-a012-9070f0f45899 -->
