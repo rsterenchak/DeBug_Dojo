@@ -1,0 +1,10 @@
+{
+  "name": "debug-dojo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Opening-move practice for timed coding assessments. Static site, no build step.",
+  "scripts": {
+    "test:run": "node --test"
+  }
+}

@@ -1,0 +1,15 @@
+// Cloudflare deploy target: an assets-only Worker serving the site at
+// https://debug-dojo.rsterenchak.workers.dev.
+//
+// There is no build step and no Worker script. The deploy workflow copies the
+// site files into _site/ (everything in the repo except what .siteignore
+// lists) and Cloudflare serves that folder as it is.
+//
+// Deployed by .github/workflows/deploy-cloudflare.yml.
+{
+	"name": "debug-dojo",
+	"compatibility_date": "2026-11-30",
+	"assets": {
+		"directory": "./_site"
+	}
+}
