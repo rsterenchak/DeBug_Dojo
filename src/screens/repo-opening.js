@@ -3,8 +3,7 @@
 // as the scored answer; the tests are the keyed first source at every level.
 // When an item's tests show only a symptom its key also names a second
 // source, and step 1 is left only once a second source has been opened.
-// Step 2 asks what is broken and step 3 where to look next. Layout follows
-// docs/mockups/repo-opening.html.
+// Step 2 asks what is broken and step 3 where to look next.
 //
 // The rules of a rep (the first and second sources, the order of the rest,
 // each commit timed, the saved record) live in createRepoSession, which never
