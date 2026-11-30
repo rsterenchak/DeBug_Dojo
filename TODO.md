@@ -229,3 +229,26 @@
   - File: `src/style.css`
   - Verify: 1300x900, 1600x900, 1000x500, 390x844 → /, / ; click "History"
   <!-- id: 63562fc4-66e4-4f0c-8945-3fbadb93bf09 -->
+
+- [ ] **[MEDIUM]** Add a "clear" link on today's heading in History, and a "Clear everything" link at the bottom
+  - Type: feature
+  - Description: The only way to remove test reps is to clear the site's stored data in the browser. Add a "clear" link beside today's day heading in History that deletes today's reps after an inline confirmation, and a quieter "Clear everything" link at the bottom of History that deletes all reps after its own confirmation. Deleted reps free their items, so those items are served again, and the streak, level and trend follow at once because they are always derived from the reps that remain. At 390x844 and 1300x900, with one rep made today, History must show "today · 1 rep" with a "clear" link at the right end of that heading in the fail colour, and a "Clear everything" link below the last day.
+  - Behavior:
+    1. The "clear" link appears only on the heading for the current day, at the right end of the heading row. Other days have no link.
+    2. Choosing it replaces nothing and opens an inline confirmation directly under the heading, above that day's rows: "Delete today's N reps? Their items become unseen again." with "Cancel" and "Delete" buttons. The count and the singular or plural form match the day ("Delete today's 1 rep? Its item becomes unseen again.").
+    3. Cancel closes the confirmation and changes nothing. Pressing Escape while it is open does the same. Delete removes every rep whose local calendar day is today, then redraws History.
+    4. "Clear everything" sits below the last day, set apart by a rule. Its confirmation reads "Delete all N reps? Every item becomes unseen again and the streak resets." with "Cancel" and "Delete everything".
+    5. Only one confirmation is open at a time: opening one closes the other.
+    6. When the last rep is deleted, History shows its empty state, and neither link is shown while there are no reps.
+    7. Both links and the confirming Delete buttons use the fail colour (`--fail`) for their text. They are real buttons, reachable by keyboard, with the same focus style as the other buttons.
+  - Acceptance criteria:
+    - `createStore` in `src/store.js` gains the means to delete reps (for example `removeReps(ids)` returning how many were removed, and `clearReps()`), and History deletes only through it. Nothing else is stored or cached.
+    - Which reps count as today's is decided by the same day logic in `src/stats.js` that `repsByDay` and the streak use, so the link deletes exactly the rows shown under "today".
+    - A rep made yesterday at 23:59 is not deleted by clearing today, and one made today at 00:01 is. Tested in Node.
+    - After clearing, home shows the streak, level, latest start and supply notices recalculated from what remains.
+    - Deleting cannot be triggered by a single tap: every delete goes through its confirmation.
+    - Update the History and store lines under "Key files in this repo" in `CLAUDE.md` to mention deleting.
+  - Out of scope: clearing a day other than today; deleting a single rep; undo; exporting reps before deleting.
+  - File: `src/screens/history.js`, `src/store.js`, `src/stats.js`, `src/style.css`, `tests/history.test.js`, `tests/store.test.js`, `tests/stats.test.js`, `CLAUDE.md`
+  - Verify: 1300x900, 390x844 → / ; click "Start coding rep" ; click "I'm stuck on this step" ; click "I'm stuck on this step" ; click "I'm stuck on this step" ; click "Missed" ; click "History" ; click "clear"
+  <!-- id: 95ab1778-6646-4ca9-a9cf-9fc1d48875ee -->
