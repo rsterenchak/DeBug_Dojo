@@ -207,7 +207,7 @@
   - Verify: 1300x900, 390x844 → /, / ; click "History", / ; click "Start coding rep"
   <!-- id: a1e5fb38-4ff1-4288-a012-9070f0f45899 -->
 
-- [ ] **[MEDIUM]** Centre home vertically in the window when its content is shorter than the window
+- [x] **[MEDIUM]** Centre home vertically in the window when its content is shorter than the window — Completed: 2026-11-30
   - Type: bug
   - Description: On desktop the home screen starts 32px from the top and leaves the rest of the window empty: in a 1331x1247 window about 880px of blank space sits under the History link, so the content looks stuck to the top. It is already centred side to side. Centre home vertically when its content is shorter than the window, and do the same for History, which shares the layout. At 1300x900 home must sit with roughly equal space above its first line and below the History link; at 390x844 it must look exactly as it does today.
   - Behavior:
